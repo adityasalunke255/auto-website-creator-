@@ -100,23 +100,49 @@ const y = document.getElementById('year'); if (y) y.textContent = new Date().get
   if (githubBtn) githubBtn.addEventListener('click', () => pushToGitHub());
   if (deployBtn) deployBtn.addEventListener('click', () => deployToVercel());
   
+  // Theme toggle
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', toggleTheme);
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.body.dataset.theme = savedTheme;
+    updateThemeToggle(savedTheme);
+  }
+  
+  function toggleTheme() {
+    const currentTheme = document.body.dataset.theme || 'dark';
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.body.dataset.theme = newTheme;
+    localStorage.setItem('theme', newTheme);
+    updateThemeToggle(newTheme);
+  }
+  
+  function updateThemeToggle(theme) {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      themeToggle.textContent = theme === 'dark' ? '🌙' : '☀️';
+    }
+  }
+  
   async function startAICouncil() {
-    if (!councilForm || !chatMessages) return;
+    if (!councilForm) return;
     
     const formData = new FormData(councilForm);
     const data = Object.fromEntries(formData.entries());
     
-    // Switch to debate view and clear messages
-    switchTab('debate');
+    // Clear previous state and show loading
     clearMessages();
+    showOnboarding(false);
     
     // Update primary color
     document.documentElement.style.setProperty('--primary', data.color || '#5B8DEF');
     
     // Show loading state
-    startButton.disabled = true;
-    startButton.textContent = 'Council in Session...';
-    updateAgentStatus('copywriter', 'Thinking...');
+    if (startButton) {
+      startButton.disabled = true;
+      startButton.textContent = 'Council in Session...';
+    }
     
     try {
       const token = localStorage.getItem('SHARED_ACCESS_TOKEN') || '';
@@ -129,16 +155,20 @@ const y = document.getElementById('year'); if (y) y.textContent = new Date().get
         body: JSON.stringify({
           user_id: 'local',
           prompt: data.prompt || `Create a ${data.tone.toLowerCase()} website for ${data.business_name} in the ${data.industry} industry.`,
-          formFields: data
+          formFields: data,
+          options: { rounds: 1 }
         })
       });
       
-      if (!response.ok) throw new Error(`API error: ${response.status}`);
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.error || `API error: ${response.status}`);
+      }
       
       const result = await response.json();
       
       if (result.conversation) {
-        await displayConversation(result.conversation);
+        await displayConversationIncremental(result.conversation, result.draftFiles);
       }
       
       if (result.site_manifest) {
@@ -163,19 +193,109 @@ const y = document.getElementById('year'); if (y) y.textContent = new Date().get
   }
   
   function clearMessages() {
-    if (!chatMessages) return;
-    chatMessages.innerHTML = '';
+    const chatContainer = document.getElementById('ai-council');
+    if (chatContainer) {
+      chatContainer.innerHTML = '';
+    }
   }
   
-  async function displayConversation(conversation) {
+  // Onboarding and sample prompts
+  function showOnboarding(show = true) {
+    let onboarding = document.getElementById('onboarding-overlay');
+    if (show && !onboarding) {
+      onboarding = createOnboardingOverlay();
+      document.body.appendChild(onboarding);
+    } else if (!show && onboarding) {
+      onboarding.remove();
+    }
+  }
+  
+  function createOnboardingOverlay() {
+    const overlay = document.createElement('div');
+    overlay.id = 'onboarding-overlay';
+    overlay.className = 'onboarding-overlay';
+    overlay.innerHTML = `
+      <div class="onboarding-content">
+        <h3>Welcome to AI Council! 🚀</h3>
+        <p>Our 4 AI agents will collaborate to build your website. Try these examples:</p>
+        <div class="sample-prompts">
+          <button class="sample-prompt" data-prompt="Modern SaaS landing page with pricing tiers and customer testimonials">SaaS Landing Page</button>
+          <button class="sample-prompt" data-prompt="Creative agency portfolio showcasing our design work and team">Creative Agency</button>
+          <button class="sample-prompt" data-prompt="E-commerce store for handmade jewelry with product gallery">E-commerce Store</button>
+        </div>
+        <button class="onboarding-close">Get Started</button>
+      </div>
+    `;
+    
+    // Add event listeners
+    overlay.querySelectorAll('.sample-prompt').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const prompt = e.target.dataset.prompt;
+        const promptField = document.querySelector('textarea[name="prompt"]');
+        if (promptField) promptField.value = prompt;
+        overlay.remove();
+      });
+    });
+    
+    overlay.querySelector('.onboarding-close').addEventListener('click', () => {
+      overlay.remove();
+      localStorage.setItem('onboarding-dismissed', 'true');
+    });
+    
+    return overlay;
+  }
+  
+  // Show onboarding on first visit
+  if (!localStorage.getItem('onboarding-dismissed')) {
+    setTimeout(() => showOnboarding(true), 1000);
+  }
+  
+  async function displayConversationIncremental(conversation, draftFiles) {
     for (let i = 0; i < conversation.length; i++) {
       const msg = conversation[i];
-      await new Promise(resolve => setTimeout(resolve, 800)); // Simulate typing delay
-      updateAgentStatus(msg.role.toLowerCase(), 'Speaking...');
-      await new Promise(resolve => setTimeout(resolve, 400));
-      addMessage(msg.role.toLowerCase(), getAgentEmoji(msg.role), msg.role, msg.message);
-      updateAgentStatus(msg.role.toLowerCase(), 'Ready');
+      
+      // Show typing indicator
+      showTypingIndicator(msg.role);
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      // Add message
+      addMessage(msg.role.toLowerCase(), msg.emoji || getAgentEmoji(msg.role), msg.role, msg.message);
+      hideTypingIndicator();
+      
+      // Update preview incrementally after each agent
+      if (draftFiles && (i + 1) % 1 === 0) { // Update after each agent
+        updatePreview(draftFiles);
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
     }
+  }
+  
+  function showTypingIndicator(role) {
+    if (!chatMessages) return;
+    
+    const indicator = document.createElement('div');
+    indicator.className = 'typing-indicator';
+    indicator.id = 'typing-indicator';
+    indicator.innerHTML = `
+      <div class="message-avatar">${getAgentEmoji(role)}</div>
+      <div class="message-content">
+        <div class="message-role">${role}</div>
+        <div class="typing-text">
+          <span>Thinking</span>
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    chatMessages.appendChild(indicator);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  
+  function hideTypingIndicator() {
+    const indicator = document.getElementById('typing-indicator');
+    if (indicator) indicator.remove();
   }
   
   function addMessage(role, emoji, name, content) {

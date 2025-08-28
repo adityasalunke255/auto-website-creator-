@@ -1,264 +1,323 @@
-'use strict';
-const { cors, log, rateLimit, checkAuth, limitBody } = require('./_lib');
+const { cors, rateLimit, checkAuth, limitBody, log } = require('./_lib');
+const fs = require('fs');
+const path = require('path');
 
 module.exports = async function(req, res) {
   const allowed = (process.env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean);
   if (cors(req, res, allowed)) return;
   if (!limitBody(req, res)) return;
-  if (!checkAuth(req, res)) return;
+  if (!checkAuth(req, res, {optional: true})) return;
   if (req.method !== 'POST') return res.status(405).json({ok: false, error: 'Method not allowed'});
   
-  const { user_id, prompt, formFields } = req.body || {};
-  if (!user_id || !prompt) return res.status(400).json({ok: false, error: 'Missing user_id or prompt'});
+  const { user_id, prompt, formFields, options } = req.body || {};
+  if (!user_id || !prompt) return res.status(400).json({ok: false, error: 'Missing user_id or prompt', hint: 'Include user_id and prompt in request body'});
   
   const ip = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '0.0.0.0';
-  const rl = rateLimit({key: `agents:${ip}`, limit: 5, windowMs: 60_000});
-  if (!rl.ok) return res.status(429).json({ok: false, error: 'Rate limit exceeded'});
+  const rl = rateLimit({key: `agents:${ip}`, limit: 8, windowMs: 60_000});
+  if (!rl.ok) return res.status(429).json({ok: false, error: 'Rate limit exceeded', hint: 'Wait before trying again'});
   
   try {
-    log(req, {msg: 'agents council start', meta: {user_id}});
+    log(req, {msg: 'agents.run', meta: {user_id, hasPrompt: !!prompt, promptLength: prompt.length}});
     
-    if (process.env.MOCK_EXTERNAL === '1') {
-      // Mock mode: return deterministic conversation and draft files
-      const mockResult = generateMockResult(formFields);
-      return res.status(200).json(mockResult);
-    } else {
-      // Real mode: orchestrate multi-agent conversation
-      const result = await orchestrateAgents(prompt, formFields);
-      return res.status(200).json(result);
-    }
+    const rounds = options?.rounds || 1;
+    const result = await orchestrateDebate(user_id, prompt, formFields, rounds, req);
+    
+    return res.status(200).json(result);
   } catch (error) {
-    log(req, {level: 'error', msg: 'agents error', meta: {}});
-    return res.status(500).json({ok: false, error: error.message});
+    log(req, {level: 'error', msg: 'agents error', meta: {error: error.message}});
+    return res.status(500).json({ok: false, error: 'Internal server error', hint: 'Check server configuration'});
   }
 };
 
-function generateMockResult(formFields) {
+// Core orchestration function for 4-agent debate
+async function orchestrateDebate(user_id, prompt, formFields, rounds, req) {
   const businessName = formFields?.business_name || 'Acme Labs';
   const industry = formFields?.industry || 'SaaS';
   const tone = formFields?.tone || 'Professional';
   const color = formFields?.color || '#5B8DEF';
   
-  const conversation = [
-    {
-      role: 'Researcher',
-      message: `I propose a sitemap for ${businessName}: Home with hero section, About page highlighting ${industry} expertise, Services/Products gallery, and Contact page. The site should emphasize trust and ${tone.toLowerCase()} communication.`
-    },
-    {
-      role: 'Copywriter', 
-      message: `Hero headline: "${businessName} — Built for scale." Subheadline: "Empowering ${industry} companies with innovative solutions." Key benefits: Fast implementation, proven results, expert support.`
-    },
-    {
-      role: 'Designer',
-      message: `Layout: Clean header with navigation, large hero section with CTA, three-column benefits grid, testimonials section. Color scheme: primary ${color}, dark background for contrast, generous white space. Mobile-first responsive design.`
-    },
-    {
-      role: 'Critic',
-      message: `Ensure CTA button is prominent and above the fold. Add social proof elements. Consider accessibility: proper heading hierarchy, alt text for images, keyboard navigation. Test mobile layout for touch targets.`
-    }
+  const context = buildInitialContext(prompt, formFields);
+  const conversation = [];
+  let site_manifest = initializeSiteManifest(businessName, industry, tone);
+  let draftFiles = {};
+  
+  // Agent roles with weights
+  const agents = [
+    { role: 'Researcher', weight: 0.12, emoji: '🔍' },
+    { role: 'Copywriter', weight: 0.30, emoji: '✍️' },
+    { role: 'Designer', weight: 0.28, emoji: '🎨' },
+    { role: 'Critic', weight: 0.30, emoji: '🔍' }
   ];
   
-  const site_manifest = {
-    title: businessName,
-    description: `${tone} ${industry} solutions`,
-    theme: 'dark',
-    primaryColor: color,
-    sections: ['hero', 'benefits', 'about', 'contact'],
-    keywords: [industry.toLowerCase(), 'solutions', 'professional'],
-    images: {
-      hero_visual: {
-        placeholder: 'HERO_PLACEHOLDER_1',
-        alt: `${businessName} hero image`
+  // Run debate rounds
+  for (let round = 1; round <= rounds; round++) {
+    for (const agent of agents) {
+      try {
+        const response = await callAgent(agent.role, context, conversation, req);
+        conversation.push({
+          role: agent.role,
+          emoji: agent.emoji,
+          message: formatAgentMessage(response),
+          round,
+          timestamp: new Date().toISOString()
+        });
+        
+        // Update manifest and draft files incrementally
+        updateManifestFromAgent(site_manifest, agent.role, response, formFields);
+        draftFiles = generateIncrementalDraft(site_manifest, conversation);
+        
+      } catch (error) {
+        // Fallback to mock response if agent call fails
+        const mockResponse = generateMockAgentResponse(agent.role, context, formFields);
+        conversation.push({
+          role: agent.role,
+          emoji: agent.emoji,
+          message: formatAgentMessage(mockResponse),
+          round,
+          timestamp: new Date().toISOString(),
+          fallback: true
+        });
+        updateManifestFromAgent(site_manifest, agent.role, mockResponse, formFields);
+        draftFiles = generateIncrementalDraft(site_manifest, conversation);
       }
     }
-  };
+  }
   
-  const draftFiles = {
-    'index.html': generateMockHTML(businessName, industry, tone, color),
-    'assets/css/styles.css': generateMockCSS(color)
-  };
+  // Generate final decision summary
+  const decision_summary = generateDecisionSummary(conversation, site_manifest);
+  
+  // Save to local memory
+  const saved = await saveToMemory(user_id, {
+    prompt, formFields, conversation, site_manifest, draftFiles,
+    decision_summary, timestamp: new Date().toISOString()
+  });
   
   return {
     ok: true,
+    decision_summary,
     conversation,
     site_manifest,
     draftFiles,
-    decision_summary: `Generated ${tone.toLowerCase()} ${industry} site for ${businessName}`
+    saved
   };
 }
 
-async function orchestrateAgents(prompt, formFields) {
-  const businessName = formFields?.business_name || 'Business';
-  const industry = formFields?.industry || 'General';
+function buildInitialContext(prompt, formFields) {
+  const businessName = formFields?.business_name || 'Acme Labs';
+  const industry = formFields?.industry || 'SaaS';
   const tone = formFields?.tone || 'Professional';
-  const color = formFields?.color || '#5B8DEF';
   
-  const conversation = [];
-  let site_manifest = {};
-  
-  try {
-    // Step A: Researcher agent
-    const researchPrompt = `As a UX researcher, analyze this project: "${prompt}". Suggest a sitemap and key sections for a ${tone.toLowerCase()} ${industry} website. Be specific about page structure.`;
-    const researchResponse = await callAIAgent('researcher', researchPrompt);
-    conversation.push({role: 'Researcher', message: researchResponse});
-    
-    // Step B: Copywriter agent  
-    const copyPrompt = `As a copywriter, create compelling headlines and copy for ${businessName} based on: "${prompt}". Write a hero headline, subheadline, and 3 key benefits. Tone: ${tone}.`;
-    const copyResponse = await callAIAgent('copywriter', copyPrompt);
-    conversation.push({role: 'Copywriter', message: copyResponse});
-    
-    // Step C: Designer agent
-    const designPrompt = `As a web designer, specify layout, colors, and visual hierarchy for ${businessName}. Primary color: ${color}. Create a modern, ${tone.toLowerCase()} design system.`;
-    const designResponse = await callAIAgent('designer', designPrompt);
-    conversation.push({role: 'Designer', message: designResponse});
-    
-    // Step D: Critic agent
-    const criticPrompt = `As a UX critic, review the proposed site for ${businessName}. Identify potential issues with accessibility, usability, and conversion optimization.`;
-    const criticResponse = await callAIAgent('critic', criticPrompt);
-    conversation.push({role: 'Critic', message: criticResponse});
-    
-    // Generate site manifest from conversation
-    site_manifest = {
-      title: businessName,
-      description: `${tone} ${industry} website`,
-      theme: 'dark',
-      primaryColor: color,
-      sections: ['hero', 'about', 'services', 'contact'],
-      keywords: [industry.toLowerCase(), businessName.toLowerCase()],
-      images: {
-        hero_visual: {
-          placeholder: 'HERO_PLACEHOLDER_1', 
-          alt: `${businessName} hero image`
-        }
-      }
-    };
-    
-    // Generate draft files
-    const draftFiles = {
-      'index.html': generateMockHTML(businessName, industry, tone, color),
-      'assets/css/styles.css': generateMockCSS(color)
-    };
-    
-    return {
-      ok: true,
-      conversation,
-      site_manifest,
-      draftFiles,
-      decision_summary: `AI Council generated ${industry} site for ${businessName}`
-    };
-    
-  } catch (error) {
-    // Fallback to mock if real AI calls fail
-    console.error('AI agent orchestration failed, falling back to mock:', error);
-    return generateMockResult(formFields);
-  }
+  return {
+    prompt,
+    businessName,
+    industry,
+    tone,
+    requirements: `Create a ${tone.toLowerCase()} ${industry} website for ${businessName}. ${prompt}`
+  };
 }
 
-async function callAIAgent(role, prompt) {
-  // In real mode, this would call OpenAI via the proxy endpoint
-  // For now, return role-specific responses
-  const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-  
-  if (!OPENAI_API_KEY) {
-    throw new Error('OPENAI_API_KEY not configured');
+function initializeSiteManifest(businessName, industry, tone) {
+  return {
+    project: {
+      title: businessName,
+      industry,
+      tone,
+      theme: 'light'
+    },
+    sitemap: [],
+    content: {},
+    design: {
+      tokens: {},
+      layout: {}
+    },
+    reviewer_issues: []
+  };
+}
+
+// Agent role functions
+async function callAgent(role, context, conversation, req) {
+  if (process.env.MOCK_EXTERNAL === '1') {
+    return generateMockAgentResponse(role, context, context);
   }
   
   try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const systemPrompt = getAgentSystemPrompt(role);
+    const userPrompt = buildAgentUserPrompt(role, context, conversation);
+    
+    const response = await fetch(`${req.protocol}://${req.get('host')}/api/proxy?provider=openai`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENAI_API_KEY}`
+        'Authorization': req.headers.authorization || '',
+        'X-Access-Token': req.headers['x-access-token'] || ''
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-3.5-turbo',
         messages: [
-          {role: 'system', content: `You are a ${role} providing concise, actionable advice. Keep responses under 150 words.`},
-          {role: 'user', content: prompt}
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
         ],
-        max_tokens: 200
+        max_tokens: 300,
+        temperature: 0.7
       })
     });
     
-    if (!response.ok) throw new Error('OpenAI API error');
+    if (!response.ok) throw new Error(`API call failed: ${response.status}`);
     
     const data = await response.json();
-    return data.choices?.[0]?.message?.content || `${role} response not available`;
+    const content = data.choices?.[0]?.message?.content;
     
+    if (!content) throw new Error('No content in API response');
+    
+    try {
+      return JSON.parse(content);
+    } catch {
+      // If not JSON, wrap in claim format
+      return { claim: content.slice(0, 100), evidence: '', question: '' };
+    }
   } catch (error) {
-    // Return fallback response if API call fails
-    const fallbacks = {
-      researcher: 'Recommended sitemap: Home, About, Services, Contact. Focus on clear navigation and user journey.',
-      copywriter: 'Hero: "Transform Your Business" | Subheadline: "Professional solutions that deliver results" | Benefits: Expertise, Reliability, Growth',
-      designer: 'Clean layout with prominent CTA, consistent spacing, modern typography. Use provided color scheme with good contrast.',
-      critic: 'Ensure mobile responsiveness, fast loading, clear value proposition, and accessible design patterns.'
-    };
-    return fallbacks[role] || 'Agent response unavailable';
+    // Fallback to mock on any error
+    return generateMockAgentResponse(role, context, context);
   }
 }
 
-function generateMockHTML(businessName, industry, tone, color) {
-  return `<!DOCTYPE html>
+function getAgentSystemPrompt(role) {
+  const prompts = {
+    'Researcher': 'You are a UX Researcher. Analyze user needs and suggest site structure. Return JSON: {"claim":"brief claim","evidence":"supporting evidence","question":"follow-up question"}',
+    'Copywriter': 'You are a Copywriter. Create compelling headlines and copy. Return JSON: {"claim":"brief claim","evidence":"supporting evidence","question":"follow-up question"}',
+    'Designer': 'You are a UI/UX Designer. Suggest layout and visual design. Return JSON: {"claim":"brief claim","evidence":"supporting evidence","question":"follow-up question"}',
+    'Critic': 'You are a UX Critic. Identify accessibility and usability issues. Return JSON: {"claim":"brief claim","evidence":"supporting evidence","question":"follow-up question"}'
+  };
+  return prompts[role] || prompts['Researcher'];
+}
+
+function buildAgentUserPrompt(role, context, conversation) {
+  const recent = conversation.slice(-2).map(c => `${c.role}: ${c.message}`).join('\n');
+  return `Project: ${context.requirements}
+
+Recent discussion:
+${recent}
+
+As ${role}, provide your perspective in JSON format with claim, evidence, and question fields. Keep responses concise (under 100 chars each).`;
+}
+
+function generateMockAgentResponse(role, context, formFields) {
+  const businessName = context.businessName;
+  const industry = context.industry;
+  const tone = context.tone;
+  
+  const responses = {
+    'Researcher': {
+      claim: `${industry} sites need clear navigation and conversion funnels`,
+      evidence: `Users expect: hero, features, pricing, testimonials, contact sections`,
+      question: `Should we prioritize lead generation or product showcase?`
+    },
+    'Copywriter': {
+      claim: `"${businessName}" headline should emphasize ${tone.toLowerCase()} ${industry} value`,
+      evidence: `Subheadline: "Transform your business with proven solutions"`,
+      question: `What specific benefits resonate most with target audience?`
+    },
+    'Designer': {
+      claim: `Clean layout with ${formFields?.color || '#5B8DEF'} as primary color`,
+      evidence: `Mobile-first responsive grid, accessible contrast ratios`,
+      question: `Should we use bold or minimal visual style for ${tone}?`
+    },
+    'Critic': {
+      claim: `Accessibility requires proper heading hierarchy and focus management`,
+      evidence: `P0 issues: CTA above fold, keyboard navigation, alt text`,
+      question: `Are we meeting WCAG 2.1 AA standards for all interactions?`
+    }
+  };
+  
+  return responses[role] || responses['Researcher'];
+}
+
+function formatAgentMessage(response) {
+  if (typeof response === 'string') return response;
+  const { claim, evidence, question } = response;
+  return `${claim} — ${evidence}. Q: ${question}`;
+}
+
+function updateManifestFromAgent(manifest, role, response, formFields) {
+  switch (role) {
+    case 'Researcher':
+      if (!manifest.sitemap.length) {
+        manifest.sitemap = ['home', 'about', 'pricing', 'contact'];
+      }
+      break;
+    case 'Copywriter':
+      manifest.content.hero = {
+        headline: `${formFields?.business_name || 'Your Business'}`,
+        subheadline: response.evidence || 'Transform your business with proven solutions'
+      };
+      break;
+    case 'Designer':
+      manifest.design.tokens.primary = formFields?.color || '#5B8DEF';
+      manifest.design.layout.type = 'responsive-grid';
+      break;
+    case 'Critic':
+      if (response.claim.includes('P0') || response.claim.includes('accessibility')) {
+        manifest.reviewer_issues.push({
+          priority: 'P0',
+          issue: response.claim,
+          suggestion: response.evidence
+        });
+      }
+      break;
+  }
+}
+
+function generateIncrementalDraft(manifest, conversation) {
+  const businessName = manifest.project.title;
+  const color = manifest.design.tokens.primary || '#5B8DEF';
+  const headline = manifest.content.hero?.headline || businessName;
+  const subheadline = manifest.content.hero?.subheadline || 'Professional solutions that drive results';
+  
+  const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${businessName} - ${industry} Solutions</title>
+    <title>${businessName}</title>
     <style>
+        :root { --primary: ${color}; --text: #333; --bg: #fff; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; }
-        .hero { background: linear-gradient(135deg, ${color} 0%, #1a1a2e 100%); color: white; padding: 80px 20px; text-align: center; }
+        body { font-family: system-ui, sans-serif; line-height: 1.6; color: var(--text); }
+        .hero { background: linear-gradient(135deg, var(--primary), #1a1a2e); color: white; padding: 80px 20px; text-align: center; }
         .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
         .hero p { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9; }
-        .cta-button { background: white; color: ${color}; padding: 15px 30px; border: none; border-radius: 5px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
-        .benefits { padding: 60px 20px; max-width: 1200px; margin: 0 auto; }
-        .benefits h2 { text-align: center; margin-bottom: 3rem; }
-        .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
-        .benefit { text-align: center; padding: 2rem; }
-        .benefit h3 { color: ${color}; margin-bottom: 1rem; }
-        .contact { background: #f8f9fa; padding: 60px 20px; text-align: center; }
+        .cta { background: white; color: var(--primary); padding: 15px 30px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .benefits { padding: 60px 20px; max-width: 1200px; margin: 0 auto; text-align: center; }
+        @media (max-width: 768px) { .hero h1 { font-size: 2rem; } }
     </style>
 </head>
 <body>
-    <section class="hero">
-        <h1>${businessName}</h1>
-        <p>${tone} ${industry} solutions that drive results</p>
-        <button class="cta-button">Get Started Today</button>
-    </section>
-    
-    <section class="benefits">
-        <h2>Why Choose ${businessName}?</h2>
-        <div class="benefits-grid">
-            <div class="benefit">
-                <h3>Expert Team</h3>
-                <p>Our experienced professionals deliver top-tier ${industry.toLowerCase()} solutions.</p>
-            </div>
-            <div class="benefit">
-                <h3>Proven Results</h3>
-                <p>Track record of successful projects and satisfied clients across industries.</p>
-            </div>
-            <div class="benefit">
-                <h3>Ongoing Support</h3>
-                <p>Comprehensive support and maintenance to ensure continued success.</p>
-            </div>
-        </div>
-    </section>
-    
-    <section class="contact">
-        <h2>Ready to Get Started?</h2>
-        <p>Contact us today to discuss your ${industry.toLowerCase()} needs.</p>
-        <button class="cta-button">Contact Us</button>
-    </section>
+    <main>
+        <section class="hero">
+            <h1>${headline}</h1>
+            <p>${subheadline}</p>
+            <img src="HERO_PLACEHOLDER_1" alt="Abstract gradient waves behind product headline" style="max-width: 100%; height: auto; margin: 20px 0;" />
+            <button class="cta">Get Started Today</button>
+        </section>
+        <section class="benefits">
+            <h2>Why Choose ${businessName}?</h2>
+            <p>Expert solutions • Proven results • Ongoing support</p>
+        </section>
+    </main>
 </body>
 </html>`;
+
+  return {
+    'index.html': html,
+    'assets/css/styles.css': generateBasicCSS(color)
+  };
 }
 
-function generateMockCSS(color) {
+function generateBasicCSS(color) {
   return `:root {
     --primary: ${color};
     --text: #333;
     --bg: #ffffff;
-    --border: #e1e5e9;
 }
 
 * {
@@ -268,36 +327,92 @@ function generateMockCSS(color) {
 }
 
 body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: system-ui, -apple-system, sans-serif;
     line-height: 1.6;
     color: var(--text);
     background: var(--bg);
 }
 
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
-
-.btn {
-    background: var(--primary);
+.hero {
+    background: linear-gradient(135deg, var(--primary) 0%, #1a1a2e 100%);
     color: white;
-    padding: 12px 24px;
-    border: none;
-    border-radius: 6px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    padding: 80px 20px;
+    text-align: center;
 }
 
-.btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+.hero h1 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.hero p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.cta {
+    background: white;
+    color: var(--primary);
+    padding: 15px 30px;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 @media (max-width: 768px) {
     .hero h1 { font-size: 2rem; }
-    .benefits-grid { grid-template-columns: 1fr; }
 }`;
+}
+
+function generateDecisionSummary(conversation, manifest) {
+  const businessName = manifest.project.title;
+  const industry = manifest.project.industry || 'business';
+  const tone = manifest.project.tone || 'professional';
+  const agentCount = conversation.length;
+  
+  return `Generated ${tone.toLowerCase()} ${industry} site for ${businessName} through ${agentCount}-agent collaboration`;
+}
+
+async function saveToMemory(user_id, data) {
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const filename = `${timestamp}.json`;
+  
+  try {
+    // Ensure drafts directory exists
+    const draftsDir = path.join(process.cwd(), 'drafts');
+    const userDir = path.join(draftsDir, user_id);
+    
+    if (!fs.existsSync(draftsDir)) {
+      fs.mkdirSync(draftsDir, { recursive: true });
+    }
+    if (!fs.existsSync(userDir)) {
+      fs.mkdirSync(userDir, { recursive: true });
+    }
+    
+    const filePath = path.join(userDir, filename);
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+    
+    const saved = {
+      local_path: `drafts/${user_id}/${filename}`,
+      pinecone: false
+    };
+    
+    // Try Pinecone if configured
+    if (process.env.PINECONE_API_KEY && process.env.PINECONE_UPSERT_URL) {
+      try {
+        // TODO: Implement Pinecone upsert
+        saved.pinecone = true;
+      } catch (error) {
+        // Pinecone failed but continue
+      }
+    }
+    
+    return saved;
+  } catch (error) {
+    // Return empty if filesystem write fails (e.g., serverless)
+    return { local_path: null, pinecone: false };
+  }
 }

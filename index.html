@@ -26,109 +26,102 @@
     </nav>
   </header>
   <main id="main" tabindex="-1">
-    <section class="ai-council" role="region" aria-label="AI Council">
-      <div class="council-container">
-        <!-- Left Pane: Chat UI -->
-        <div class="chat-pane">
-          <header class="chat-header">
-            <h1>AI Council</h1>
-            <div class="chat-tabs" role="tablist">
-              <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="agents-view" id="agents-tab">Agents</button>
-              <button class="tab-btn" role="tab" aria-selected="false" aria-controls="debate-view" id="debate-tab">Full Debate</button>
-            </div>
-          </header>
-          
-          <div class="chat-content">
-            <div class="tab-panel active" role="tabpanel" aria-labelledby="agents-tab" id="agents-view">
-              <div class="agents-list">
-                <div class="agent-card" data-agent="copywriter">
-                  <div class="agent-avatar">✍️</div>
-                  <div class="agent-info">
-                    <h3>Copywriter</h3>
-                    <p class="agent-status">Ready</p>
-                  </div>
-                </div>
-                <div class="agent-card" data-agent="designer">
-                  <div class="agent-avatar">🎨</div>
-                  <div class="agent-info">
-                    <h3>Designer</h3>
-                    <p class="agent-status">Ready</p>
-                  </div>
-                </div>
-                <div class="agent-card" data-agent="critic">
-                  <div class="agent-avatar">🔍</div>
-                  <div class="agent-info">
-                    <h3>Critic</h3>
-                    <p class="agent-status">Ready</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <div class="tab-panel" role="tabpanel" aria-labelledby="debate-tab" id="debate-view">
-              <div class="chat-messages" id="chat-messages" aria-live="polite">
-                <div class="welcome-message">
-                  <p>Welcome to the AI Council! Describe your project and watch our agents collaborate to build your site.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <form class="chat-input-form" id="council-form" aria-describedby="council-help">
-            <div class="input-fields">
-              <div class="field-row">
-                <label>Business Name
-                  <input name="business_name" required placeholder="Acme Labs" />
-                </label>
-                <label>Industry
-                  <select name="industry">
-                    <option>SaaS</option><option>Agency</option><option>Ecommerce</option><option>Portfolio</option><option>Consulting</option>
-                  </select>
-                </label>
-              </div>
-              <div class="field-row">
-                <label>Tone
-                  <select name="tone">
-                    <option>Professional</option><option>Friendly</option><option>Bold</option><option>Minimal</option>
-                  </select>
-                </label>
-                <label>Accent Color
-                  <input name="color" type="color" value="#5B8DEF" />
-                </label>
-              </div>
-              <div class="prompt-field">
-                <label>Project Description
-                  <textarea name="prompt" placeholder="Describe your website project in detail..." rows="3"></textarea>
-                </label>
-              </div>
-            </div>
-            <p id="council-help" class="muted">Our AI agents will collaborate to design and build your site. All processing happens securely on our servers.</p>
-            <button class="btn btn-primary" type="submit" id="start-council">Start AI Council</button>
-          </form>
+    <section class="ai-council">
+      <div class="left">
+        <div class="stepper">
+          <div class="step active">1. Describe</div>
+          <div class="step">2. Council Debates</div>
+          <div class="step">3. Preview & Edit</div>
+          <div class="step">4. Deploy</div>
         </div>
         
-        <!-- Right Pane: Live Preview -->
-        <div class="preview-pane">
-          <div class="preview-toolbar">
-            <button class="btn btn-ghost" id="save-draft" disabled>Save Draft</button>
-            <button class="btn btn-ghost" id="export-zip" disabled>Export ZIP</button>
-            <button class="btn btn-ghost" id="push-github" disabled>Push to GitHub</button>
-            <button class="btn btn-primary" id="deploy-vercel" disabled>Deploy to Vercel</button>
+        <h2>AI Council</h2>
+        <form id="agent-form" class="agent-form">
+          <input name="business_name" placeholder="Business name" required />
+          <input name="industry" placeholder="Industry (e.g., SaaS, Agency)" />
+          <select name="tone">
+            <option>Professional</option>
+            <option>Playful</option>
+            <option>Bold</option>
+            <option>Minimal</option>
+          </select>
+          <input name="color" type="color" value="#5B8DEF" />
+          <textarea name="prompt" placeholder="Describe the site you want... (e.g., Modern landing page with pricing tiers)" rows="3" required></textarea>
+          <button id="agent-send" type="submit">Start AI Council</button>
+        </form>
+        
+        <div class="agents-preview">
+          <div class="agent-card" data-agent="researcher">
+            <div class="agent-avatar">📊</div>
+            <div class="agent-info">
+              <h4>Researcher</h4>
+              <p class="agent-status">Ready</p>
+            </div>
           </div>
-          <div class="preview-container">
-            <iframe id="preview-frame" title="Site Preview" srcdoc="<html><body style='font-family:system-ui;padding:2rem;text-align:center;color:#666;'><h2>Preview will appear here</h2><p>Submit a project prompt to see your AI-generated site.</p></body></html>"></iframe>
+          <div class="agent-card" data-agent="copywriter">
+            <div class="agent-avatar">✍️</div>
+            <div class="agent-info">
+              <h4>Copywriter</h4>
+              <p class="agent-status">Ready</p>
+            </div>
           </div>
-          <div class="diagnostics-drawer" id="diagnostics">
-            <button class="drawer-toggle" aria-expanded="false">
-              <span>Diagnostics</span>
-              <span aria-hidden="true">▼</span>
-            </button>
-            <div class="drawer-content">
-              <pre id="manifest-display">No manifest generated yet</pre>
+          <div class="agent-card" data-agent="designer">
+            <div class="agent-avatar">🎨</div>
+            <div class="agent-info">
+              <h4>Designer</h4>
+              <p class="agent-status">Ready</p>
+            </div>
+          </div>
+          <div class="agent-card" data-agent="critic">
+            <div class="agent-avatar">🔍</div>
+            <div class="agent-info">
+              <h4>Critic</h4>
+              <p class="agent-status">Ready</p>
             </div>
           </div>
         </div>
+        
+        <ul id="ai-council" class="chat" aria-live="polite"></ul>
       </div>
+      <div class="right">
+        <div class="toolbar">
+          <button id="btn-save" disabled>Save Draft</button>
+          <button id="btn-push" disabled>Push to GitHub</button>
+          <button id="btn-deploy" disabled>Deploy to Vercel</button>
+          <button id="theme-toggle" class="theme-toggle" title="Toggle theme">🌙</button>
+        </div>
+        <iframe id="preview-frame" title="Live preview" sandbox="allow-scripts allow-same-origin" srcdoc="<html><body style='font-family:system-ui;padding:2rem;text-align:center;color:#666;background:#f8f9fa;'><h2>Preview will appear here</h2><p>Submit a project prompt to see your AI-generated site.</p></body></html>"></iframe>
+      </div>
+    </section>
+
+    <!-- Legacy Generator (fallback) -->
+    <section class="generator" aria-label="Legacy Generator">
+      <details>
+        <summary>Legacy Generator (fallback)</summary>
+        <form id="gen-form" class="card" aria-describedby="gen-help">
+          <div class="row">
+            <label>Business Name
+              <input name="business_name" required placeholder="Acme Labs" />
+            </label>
+            <label>Industry
+              <select name="industry">
+                <option>SaaS</option><option>Agency</option><option>Ecommerce</option><option>Portfolio</option><option>Consulting</option>
+              </select>
+            </label>
+            <label>Tone
+              <select name="tone">
+                <option>Professional</option><option>Friendly</option><option>Bold</option><option>Minimal</option>
+              </select>
+            </label>
+            <label>Accent Color
+              <input name="color" type="color" value="#5B8DEF" />
+            </label>
+          </div>
+          <p id="gen-help" class="muted">We proxy all AI/image requests through secure serverless functions. No keys in the browser.</p>
+          <button class="btn btn-primary" type="submit">Generate Copy</button>
+        </form>
+        <div class="preview card" id="copy-preview" aria-live="polite"></div>
+      </details>
     </section>
 
     <section class="gallery" aria-label="Template Gallery">
@@ -142,5 +135,6 @@
   </footer>
 
   <script type="module" src="./assets/js/app.js"></script>
+  <script src="./assets/js/agents.js" defer></script>
 </body>
 </html>
