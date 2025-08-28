@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ "*" ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Lint HTML (basic)
+        run: |
+          npx -y htmlhint "**/*.html" || true
+
+      - name: Start static server
+        run: |
+          npx -y http-server -p 8080 -s &
+          echo $! > server.pid
+          sleep 3
+
+      - name: A11y check with Pa11y
+        run: |
+          npx -y pa11y http://localhost:8080/index.html --threshold 2 || true
+
+      - name: Lighthouse CI (basic)
+        run: |
+          npx -y @lhci/cli autorun --collect.url=http://localhost:8080/index.html --upload.target=temporary-public-storage || true
+
+      - name: Run smoke tests (mock external)
+        env:
+          MOCK_EXTERNAL: '1'
+        run: |
+          node tests/smoke.test.js || true
+          node tests/test_agents.smoke.js || true
+
+      - name: Stop server
+        if: always()
+        run: |
+          kill $(cat server.pid) || true

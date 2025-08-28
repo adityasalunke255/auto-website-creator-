@@ -1,0 +1,13 @@
+{
+  "name": "website_creator",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local dev server for static site and Vercel-like API routes",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "helmet": "^7.1.0"
+  }
+}

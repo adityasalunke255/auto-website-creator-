@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>A11y Spec</title>
+<link rel="stylesheet" href="../assets/css/styles.css">
+<body>
+<script>
+(function(){
+  const issues=[];
+  ['header','nav','main','footer'].forEach(sel=>{ if(!document.querySelector(sel)) issues.push('Missing landmark: '+sel); });
+  document.querySelectorAll('button').forEach(b=>{ const name=b.getAttribute('aria-label')||b.textContent.trim(); if(!name) issues.push('Button missing accessible name'); });
+  if(issues.length){ console.error('A11y FAIL', issues); document.body.textContent='A11y FAIL'; }
+  else { console.log('A11y PASS'); document.body.textContent='A11y PASS'; }
+})();
+</script>
+</body>

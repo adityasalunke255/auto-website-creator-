@@ -1,0 +1,17 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node/JS common
+node_modules/
+.next/
+dist/
+build/
+
+# System/IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.vercel/

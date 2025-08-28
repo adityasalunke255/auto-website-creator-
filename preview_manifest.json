@@ -1,0 +1,17 @@
+{
+  "images": {
+    "hero_visual": {
+      "placeholder": "HERO_PLACEHOLDER_1",
+      "alt": "Abstract gradient waves behind product headline"
+    },
+    "template_grid": [
+      { "placeholder": "TPL_PLACEHOLDER_1", "alt": "Responsive template thumbnail one" },
+      { "placeholder": "TPL_PLACEHOLDER_2", "alt": "Responsive template thumbnail two" },
+      { "placeholder": "TPL_PLACEHOLDER_3", "alt": "Responsive template thumbnail three" }
+    ],
+    "editor_preview": {
+      "placeholder": "EDITOR_PLACEHOLDER_1",
+      "alt": "Style editor panel adjusting colors and radius"
+    }
+  }
+}

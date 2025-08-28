@@ -1,0 +1,7 @@
+{
+  "budgets": {
+    "js_kb_gzip_max": 50,
+    "css_kb_gzip_max": 60,
+    "lcp_seconds_max": 2.0
+  }
+}

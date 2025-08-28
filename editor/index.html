@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Editor • SiteGen</title><link rel="stylesheet" href="../assets/css/styles.css"></head><body data-base="../">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><nav class="nav" aria-label="Main"><a class="logo" href="../">SiteGen</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span aria-hidden="true">☰</span></button><ul class="nav-links" id="mobile-menu"><li><a href="../">Home</a></li><li><a href="../templates/">Templates</a></li><li><a href="./">Editor</a></li><li><a href="../pricing/">Pricing</a></li><li><a href="../about/">About</a></li><li><a href="../contact/">Contact</a></li><li><a href="../privacy/">Privacy</a></li></ul></nav></header>
+<main id="main" tabindex="-1">
+  <section class="card" aria-label="Style Controls">
+    <h1>Live Style Editor</h1>
+    <div class="row">
+      <label>Primary Color <input type="color" id="color-primary" value="#5B8DEF"></label>
+      <label>Accent Color <input type="color" id="color-accent" value="#22D3EE"></label>
+      <label>Radius <input type="range" id="radius" min="4" max="24" value="12"></label>
+    </div>
+  </section>
+  <section class="card" aria-label="Preview">
+    <h2>Preview</h2>
+    <div class="preview">
+      <a class="btn btn-primary" href="#">Primary Button</a>
+      <a class="btn btn-ghost" href="#">Ghost Button</a>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><small>© <span id="year"></span> SiteGen</small></footer>
+<script type="module">
+  import '../assets/js/app.js';
+  const set=(k,v)=>document.documentElement.style.setProperty(k,v);
+  const p=document.getElementById('color-primary'); const a=document.getElementById('color-accent'); const r=document.getElementById('radius');
+  p.addEventListener('input',()=>set('--primary',p.value));
+  a.addEventListener('input',()=>set('--accent',a.value));
+  r.addEventListener('input',()=>set('--radius',r.value+'px'));
+</script>
+</body></html>

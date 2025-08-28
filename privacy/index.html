@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacy • SiteGen</title><meta name="description" content="Privacy policy for SiteGen."><link rel="stylesheet" href="../assets/css/styles.css"></head><body data-base="../">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><nav class="nav" aria-label="Main"><a class="logo" href="../">SiteGen</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span aria-hidden="true">☰</span></button><ul class="nav-links" id="mobile-menu"><li><a href="../">Home</a></li><li><a href="../templates/">Templates</a></li><li><a href="../editor/">Editor</a></li><li><a href="../pricing/">Pricing</a></li><li><a href="../about/">About</a></li><li><a href="../contact/">Contact</a></li><li><a href="./">Privacy</a></li></ul></nav></header>
+<main id="main" tabindex="-1">
+  <section class="card" aria-label="Privacy Policy">
+    <h1>Privacy Policy</h1>
+    <p>We value your privacy. This site stores no personal data in the browser beyond essential preferences. Any API interactions involving private keys run only through secure serverless functions; no keys are exposed to the frontend.</p>
+    <h2>Data Collection</h2>
+    <ul>
+      <li>Contact form submissions are relayed via a serverless function and not stored client-side.</li>
+      <li>Optional analytics, if enabled on your deployment, should respect Do Not Track and IP anonymization.</li>
+    </ul>
+    <h2>Third-Party Services</h2>
+    <p>Image search (Unsplash/Pexels) and AI copy generation (OpenAI) are proxied through serverless endpoints. See <code>/api/images</code> and <code>/api/generate-copy</code> for details.</p>
+    <h2>Your Controls</h2>
+    <ul>
+      <li>You may request deletion of any relay-stored messages by contacting the site owner.</li>
+      <li>Use the editor to export static assets without sending data to third parties.</li>
+    </ul>
+    <p class="muted">Last updated: <time id="last-updated">2025-08-28</time></p>
+  </section>
+</main>
+<footer class="site-footer"><small>© <span id="year"></span> SiteGen · <a href="./">Privacy</a></small></footer>
+<script type="module" src="../assets/js/app.js"></script>
+</body></html>

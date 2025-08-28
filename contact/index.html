@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contact • SiteGen</title><link rel="stylesheet" href="../assets/css/styles.css"></head><body data-base="../">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><nav class="nav" aria-label="Main"><a class="logo" href="../">SiteGen</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span aria-hidden="true">☰</span></button><ul class="nav-links" id="mobile-menu"><li><a href="../">Home</a></li><li><a href="../templates/">Templates</a></li><li><a href="../editor/">Editor</a></li><li><a href="../pricing/">Pricing</a></li><li><a href="../about/">About</a></li><li><a href="./">Contact</a></li><li><a href="../privacy/">Privacy</a></li></ul></nav></header>
+<main id="main" tabindex="-1">
+  <section class="card"><h1>Contact</h1>
+    <form id="contact-form" class="row" aria-describedby="form-help">
+      <label>Name<input name="name" required></label>
+      <label>Email<input type="email" name="email" required></label>
+      <label style="grid-column:1/-1">Message<textarea name="message" rows="5" style="width:100%"></textarea></label>
+      <p id="form-help" class="muted">We route messages through a secure serverless relay.</p>
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+    <div id="contact-status" class="muted" aria-live="polite"></div>
+  </section>
+</main>
+<footer class="site-footer"><small> <span id="year"></span> SiteGen</small></footer>
+<script type="module">
+  import '../assets/js/app.js';
+  const base = (document.body && document.body.dataset && document.body.dataset.base) || '../';
+  const f=document.getElementById('contact-form'); const s=document.getElementById('contact-status');
+  f.addEventListener('submit', async (e)=>{
+    e.preventDefault(); s.textContent='Sending...';
+    const data = Object.fromEntries(new FormData(f).entries());
+    try{ const r=await fetch(`${base}api/contact`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      s.textContent = r.ok ? 'Sent!' : 'Failed. Configure serverless env.';
+    }catch{ s.textContent='Network error'; }
+  });
+</script>
+</body></html>
