@@ -1,29 +1,317 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contact • SiteGen</title><link rel="stylesheet" href="../assets/css/styles.css"></head><body data-base="../">
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><nav class="nav" aria-label="Main"><a class="logo" href="../">SiteGen</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span aria-hidden="true">☰</span></button><ul class="nav-links" id="mobile-menu"><li><a href="../">Home</a></li><li><a href="../templates/">Templates</a></li><li><a href="../editor/">Editor</a></li><li><a href="../pricing/">Pricing</a></li><li><a href="../about/">About</a></li><li><a href="./">Contact</a></li><li><a href="../privacy/">Privacy</a></li></ul></nav></header>
-<main id="main" tabindex="-1">
-  <section class="card"><h1>Contact</h1>
-    <form id="contact-form" class="row" aria-describedby="form-help">
-      <label>Name<input name="name" required></label>
-      <label>Email<input type="email" name="email" required></label>
-      <label style="grid-column:1/-1">Message<textarea name="message" rows="5" style="width:100%"></textarea></label>
-      <p id="form-help" class="muted">We route messages through a secure serverless relay.</p>
-      <button class="btn btn-primary" type="submit">Send</button>
-    </form>
-    <div id="contact-status" class="muted" aria-live="polite"></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - AI Creator Studio</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/modern-styles.css">
+  <link rel="stylesheet" href="../assets/css/cute-robot.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="container">
+  <section class="contact-section">
+    <h1>💬 Get in Touch</h1>
+    <p class="intro">Have questions about AI Creator Studio? Need help with your website? We're here to assist you!</p>
+    
+    <div class="contact-grid">
+      <div class="contact-form-card">
+        <h2>📧 Send us a Message</h2>
+        <form id="contact-form" class="contact-form">
+          <div class="form-group">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="name" required placeholder="Enter your name">
+          </div>
+          
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="your@email.com">
+          </div>
+          
+          <div class="form-group">
+            <label for="subject">What's this about?</label>
+            <select id="subject" name="subject" required>
+              <option value="">Choose a topic...</option>
+              <option value="support">🛠️ Technical Support</option>
+              <option value="feature">💡 Feature Request</option>
+              <option value="bug">🐛 Bug Report</option>
+              <option value="feedback">⭐ General Feedback</option>
+              <option value="business">💼 Business Inquiry</option>
+              <option value="other">❓ Other</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="message">Your Message</label>
+            <textarea id="message" name="message" rows="6" required placeholder="Tell us how we can help you..."></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">
+            <span class="btn-text">Send Message</span>
+            <span class="btn-loading" style="display: none;">Sending...</span>
+          </button>
+        </form>
+        
+        <div id="contact-status" class="status-message" aria-live="polite"></div>
+      </div>
+      
+      <div class="contact-info-card">
+        <h2>🚀 Quick Help</h2>
+        
+        <div class="help-section">
+          <h3>🤖 AI Questions</h3>
+          <p>Wondering how our AI creates websites? Check out our learning system that gets smarter with every project!</p>
+        </div>
+        
+        <div class="help-section">
+          <h3>⚡ Getting Started</h3>
+          <p>New to AI Creator Studio? Try our simple 3-step process:</p>
+          <ol>
+            <li>Describe your business</li>
+            <li>Let AI create your site</li>
+            <li>Download and deploy!</li>
+          </ol>
+        </div>
+        
+        <div class="help-section">
+          <h3>🔧 Technical Support</h3>
+          <p>Having issues? Most problems are solved by:</p>
+          <ul>
+            <li>Refreshing your browser</li>
+            <li>Checking your internet connection</li>
+            <li>Trying a different browser</li>
+          </ul>
+        </div>
+        
+        <div class="help-section">
+          <h3>📊 Analytics & Learning</h3>
+          <p>Want to see how our AI improves? Visit our <a href="../dashboard/">Analytics Dashboard</a> to see real-time insights!</p>
+        </div>
+        
+        <div class="response-time">
+          <h3>⏰ Response Time</h3>
+          <p>We typically respond within <strong>24 hours</strong>. For urgent issues, mention "URGENT" in your subject.</p>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
-<footer class="site-footer"><small> <span id="year"></span> SiteGen</small></footer>
-<script type="module">
-  import '../assets/js/app.js';
-  const base = (document.body && document.body.dataset && document.body.dataset.base) || '../';
-  const f=document.getElementById('contact-form'); const s=document.getElementById('contact-status');
-  f.addEventListener('submit', async (e)=>{
-    e.preventDefault(); s.textContent='Sending...';
-    const data = Object.fromEntries(new FormData(f).entries());
-    try{ const r=await fetch(`${base}api/contact`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-      s.textContent = r.ok ? 'Sent!' : 'Failed. Configure serverless env.';
-    }catch{ s.textContent='Network error'; }
+
+<script src="../assets/js/cute-robot.js"></script>
+<script>
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('contact-status');
+  const btnText = document.querySelector('.btn-text');
+  const btnLoading = document.querySelector('.btn-loading');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Show loading state
+    btnText.style.display = 'none';
+    btnLoading.style.display = 'inline';
+    status.textContent = '';
+    status.className = 'status-message';
+    
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    
+    try {
+      const response = await fetch('../api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+      });
+      
+      if (response.ok) {
+        status.textContent = '✅ Message sent successfully! We\'ll get back to you soon.';
+        status.className = 'status-message success';
+        form.reset();
+      } else {
+        throw new Error('Failed to send message');
+      }
+    } catch (error) {
+      status.textContent = '❌ Failed to send message. Please try again or contact us directly.';
+      status.className = 'status-message error';
+    } finally {
+      // Reset button state
+      btnText.style.display = 'inline';
+      btnLoading.style.display = 'none';
+    }
   });
 </script>
-</body></html>
+
+<style>
+  .contact-section {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 2rem;
+  }
+  
+  .contact-section h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  
+  .intro {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+  
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  
+  @media (max-width: 768px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  .contact-form-card, .contact-info-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    border: 1px solid #e5e7eb;
+  }
+  
+  .contact-form-card h2, .contact-info-card h2 {
+    color: var(--text);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+  
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+  
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  
+  .btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  }
+  
+  .status-message {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+  }
+  
+  .status-message.success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+  
+  .status-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+  
+  .help-section {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  
+  .help-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+  
+  .help-section h3 {
+    color: var(--text);
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  
+  .help-section p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  
+  .help-section ol, .help-section ul {
+    color: var(--text-secondary);
+    padding-left: 1.5rem;
+    line-height: 1.6;
+  }
+  
+  .help-section a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  
+  .help-section a:hover {
+    text-decoration: underline;
+  }
+  
+  .response-time {
+    background: #f0f9ff;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #0ea5e9;
+  }
+  
+  .response-time h3 {
+    color: #0c4a6e;
+    margin-bottom: 0.5rem;
+  }
+  
+  .response-time p {
+    color: #0c4a6e;
+    margin: 0;
+  }
+</style>
+</body>
+</html>

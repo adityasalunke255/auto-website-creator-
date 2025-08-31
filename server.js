@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
+const security = require('./api/security');
 
 const ROOT = __dirname;
 const API_DIR = path.join(ROOT, 'api');
@@ -36,9 +37,25 @@ const MIME = {
 
 function serveStatic(req, res){
   let pathname = url.parse(req.url).pathname || '/';
-  // Prevent path traversal
+  
+  // Enhanced path traversal prevention
+  if (!security.validatePath(pathname)) {
+    res.statusCode = 400;
+    res.end(JSON.stringify({ok: false, error: 'Invalid path'}));
+    return true;
+  }
+  
   pathname = path.posix.normalize(pathname).replace(/^\.\.(?=\/|$)/,'');
   let filePath = path.join(ROOT, pathname);
+  
+  // Ensure file is within ROOT directory
+  const resolvedPath = path.resolve(filePath);
+  const resolvedRoot = path.resolve(ROOT);
+  if (!resolvedPath.startsWith(resolvedRoot)) {
+    res.statusCode = 403;
+    res.end(JSON.stringify({ok: false, error: 'Access denied'}));
+    return true;
+  }
 
   // If directory, try index.html
   try{
@@ -47,15 +64,30 @@ function serveStatic(req, res){
   }catch{}
 
   if (!fs.existsSync(filePath)) return false;
+  
   try{
     const data = fs.readFileSync(filePath);
     const ext = path.extname(filePath).toLowerCase();
+    
+    // Set security headers for static files
     res.statusCode = 200;
     res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+    res.setHeader('Cache-Control', 'public, max-age=3600'); // 1 hour cache
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    
+    // Additional security for HTML files
+    if (ext === '.html') {
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    }
+    
     res.end(data);
     return true;
   }catch(e){
-    res.statusCode = 500; res.end('Internal Server Error'); return true;
+    console.error('Static file serve error:', e);
+    res.statusCode = 500; 
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ok: false, error: 'File serve error'})); 
+    return true;
   }
 }
 
@@ -95,48 +127,138 @@ function parseBody(req){
 async function handleApi(req,res){
   const parsed = url.parse(req.url);
   const rel = (parsed.pathname||'/').replace(/^\/api\//,'');
+  
+  // Validate API endpoint path
+  if (!security.validatePath('/api/' + rel)) {
+    res.statusCode = 400;
+    return res.end(JSON.stringify({ok:false,error:'Invalid API path'}));
+  }
+  
+  // Special handling for agents endpoint
+  if (rel === 'agents') {
+    const handler = require('./api/agents_simple');
+    req.query = parseQuery(req.url);
+    if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH'){
+      req.body = await parseBody(req);
+      // Sanitize input data
+      req.body = security.sanitizeObject(req.body);
+    } else {
+      req.body = {};
+    }
+    return handler(req, enhanceRes(res));
+  }
+  
   const filePath = path.join(API_DIR, rel + '.js');
-  if (!filePath.startsWith(API_DIR)) { res.statusCode=400; return res.end(JSON.stringify({ok:false,error:'Bad path'})); }
-  if (!fs.existsSync(filePath)) { res.statusCode=404; return res.end(JSON.stringify({ok:false,error:'Not found'})); }
+  
+  // Enhanced path validation
+  if (!filePath.startsWith(API_DIR)) { 
+    res.statusCode=400; 
+    return res.end(JSON.stringify({ok:false,error:'Invalid path'})); 
+  }
+  
+  if (!fs.existsSync(filePath)) { 
+    res.statusCode=404; 
+    return res.end(JSON.stringify({ok:false,error:'Endpoint not found'})); 
+  }
 
   // hot reload: clear cache
   delete require.cache[require.resolve(filePath)];
-  const handler = require(filePath);
-  if (typeof handler !== 'function'){ res.statusCode=500; return res.end(JSON.stringify({ok:false,error:'Invalid handler'})); }
+  
+  let handler;
+  try {
+    handler = require(filePath);
+  } catch (requireError) {
+    console.error('Handler require error:', requireError);
+    res.statusCode=500; 
+    return res.end(JSON.stringify({ok:false,error:'Handler load error'}));
+  }
+  
+  if (typeof handler !== 'function'){ 
+    res.statusCode=500; 
+    return res.end(JSON.stringify({ok:false,error:'Invalid handler'})); 
+  }
 
-  // Minimal Express-like req object
+  // Enhanced req object with security
   req.query = parseQuery(req.url);
+  req.query = security.sanitizeObject(req.query);
+  
   if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH'){
     req.body = await parseBody(req);
+    req.body = security.sanitizeObject(req.body);
+    
+    // Validate input for specific endpoints
+    if (rel === 'generate-website' && req.body) {
+      const errors = security.validateInput(req.body, security.validationSchemas.websiteGeneration);
+      if (errors.length > 0) {
+        res.statusCode = 400;
+        return res.end(JSON.stringify({ok:false, error: 'Validation failed', details: errors}));
+      }
+    }
   } else {
     req.body = {};
   }
 
-  // Call handler
+  // Call handler with enhanced error handling
   try{
     await Promise.resolve(handler(req, enhanceRes(res)));
   }catch(e){
-    console.error(e);
-    if (!res.headersSent) { res.statusCode=500; res.setHeader('Content-Type','application/json'); res.end(JSON.stringify({ok:false,error:'API error'})); }
+    security.handleError(e, req, res);
   }
 }
 
 const server = http.createServer(async (req,res)=>{
-  // Simple logs
-  console.log(new Date().toISOString(), req.method, req.url);
+  try {
+    // Apply security middleware
+    const securityResult = security.securityMiddleware({
+      rateLimit: { windowMs: 15 * 60 * 1000, maxRequests: 100 },
+      maxRequestSize: 10 * 1024 * 1024, // 10MB
+      requireAuth: false // Set to true for production
+    })(req, res);
+    
+    if (securityResult) return securityResult;
+    
+    // Enhanced logging with security info
+    console.log(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      method: req.method,
+      url: req.url,
+      userAgent: req.headers['user-agent'],
+      ip: req.headers['x-forwarded-for'] || req.connection.remoteAddress,
+      contentLength: req.headers['content-length']
+    }));
 
-  // API first
-  if (req.url.startsWith('/api/')){
-    res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGINS || '*');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Access-Token, x-access-token');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    if (req.method === 'OPTIONS'){ res.statusCode=204; return res.end(); }
-    return handleApi(req,res);
+    // API first
+    if (req.url.startsWith('/api/')){
+      // Enhanced CORS with security
+      const allowedOrigins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : ['http://localhost:3000'];
+      const origin = req.headers.origin;
+      
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin || '*');
+      }
+      
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Access-Token');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Max-Age', '86400'); // 24 hours
+      
+      if (req.method === 'OPTIONS'){ 
+        res.statusCode=204; 
+        return res.end(); 
+      }
+      
+      return handleApi(req,res);
+    }
+
+    // Static file serving with security
+    if (serveStatic(req,res)) return;
+    
+    res.statusCode = 404; 
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ok: false, error: 'Not Found'}));
+    
+  } catch (error) {
+    security.handleError(error, req, res);
   }
-
-  // Static
-  if (serveStatic(req,res)) return;
-  res.statusCode = 404; res.end('Not Found');
 });
 
 server.listen(PORT, ()=>{

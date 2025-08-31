@@ -1,0 +1,17 @@
+{
+  "metrics": {
+    "generation_times": [
+      {
+        "duration": 2059,
+        "timestamp": "2025-08-31T12:22:28.378Z",
+        "success": true
+      }
+    ],
+    "success_rates": [],
+    "user_satisfaction": [],
+    "error_rates": [],
+    "optimization_impact": []
+  },
+  "last_updated": "2025-08-31T12:22:28.378Z",
+  "version": 1
+}

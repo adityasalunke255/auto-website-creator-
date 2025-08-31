@@ -2,12 +2,31 @@
   "name": "website_creator",
   "private": true,
   "version": "1.0.0",
-  "description": "Local dev server for static site and Vercel-like API routes",
+  "description": "AI-Powered Website Generator with Security Hardening",
   "scripts": {
-    "dev": "node dev-server.js"
+    "dev": "node dev-server.js",
+    "start": "node server.js",
+    "test": "node tests/smoke.test.js && node tests/test_agents.smoke.js",
+    "security-test": "node tests/security.test.js",
+    "lint": "eslint . --ext .js --ignore-path .gitignore",
+    "audit": "npm audit --audit-level=high"
   },
   "dependencies": {
     "express": "^4.19.2",
     "helmet": "^7.1.0"
-  }
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "jshint": "^2.13.6"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "ai",
+    "website-generator",
+    "security",
+    "nodejs",
+    "api"
+  ]
 }

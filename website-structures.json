@@ -1,0 +1,294 @@
+{
+  "version": "1.0.0",
+  "description": "Comprehensive website structure definitions for AI-powered website generation",
+  "structures": {
+    "business": {
+      "name": "Business Website",
+      "description": "Professional business website with modern design",
+      "folders": [
+        "assets/css",
+        "assets/js", 
+        "assets/images",
+        "pages",
+        "components"
+      ],
+      "files": {
+        "index.html": {
+          "type": "html",
+          "template": "business_home",
+          "sections": ["hero", "about", "services", "testimonials", "contact"]
+        },
+        "about.html": {
+          "type": "html", 
+          "template": "business_about",
+          "sections": ["company_story", "team", "values"]
+        },
+        "services.html": {
+          "type": "html",
+          "template": "business_services", 
+          "sections": ["service_list", "pricing", "cta"]
+        },
+        "contact.html": {
+          "type": "html",
+          "template": "business_contact",
+          "sections": ["contact_form", "location", "info"]
+        },
+        "assets/css/styles.css": {
+          "type": "css",
+          "template": "business_styles",
+          "includes": ["reset", "typography", "layout", "components", "responsive"]
+        },
+        "assets/js/main.js": {
+          "type": "javascript",
+          "template": "business_js",
+          "features": ["navigation", "forms", "animations", "mobile_menu"]
+        }
+      }
+    },
+    "portfolio": {
+      "name": "Portfolio Website",
+      "description": "Creative portfolio for designers, developers, artists",
+      "folders": [
+        "assets/css",
+        "assets/js",
+        "assets/images/portfolio",
+        "assets/images/gallery",
+        "projects"
+      ],
+      "files": {
+        "index.html": {
+          "type": "html",
+          "template": "portfolio_home",
+          "sections": ["hero", "about", "portfolio_grid", "skills", "contact"]
+        },
+        "portfolio.html": {
+          "type": "html",
+          "template": "portfolio_gallery",
+          "sections": ["filter_nav", "project_grid", "lightbox"]
+        },
+        "project-detail.html": {
+          "type": "html",
+          "template": "portfolio_detail",
+          "sections": ["project_hero", "description", "gallery", "next_project"]
+        },
+        "assets/css/portfolio.css": {
+          "type": "css",
+          "template": "portfolio_styles",
+          "includes": ["grid_system", "animations", "lightbox", "filters"]
+        },
+        "assets/js/portfolio.js": {
+          "type": "javascript",
+          "template": "portfolio_js",
+          "features": ["filtering", "lightbox", "lazy_loading", "smooth_scroll"]
+        }
+      }
+    },
+    "ecommerce": {
+      "name": "E-commerce Website",
+      "description": "Online store with product catalog and shopping cart",
+      "folders": [
+        "assets/css",
+        "assets/js",
+        "assets/images/products",
+        "products",
+        "cart",
+        "checkout"
+      ],
+      "files": {
+        "index.html": {
+          "type": "html",
+          "template": "ecommerce_home",
+          "sections": ["hero_banner", "featured_products", "categories", "testimonials"]
+        },
+        "products.html": {
+          "type": "html",
+          "template": "ecommerce_catalog",
+          "sections": ["filters", "product_grid", "pagination"]
+        },
+        "product-detail.html": {
+          "type": "html",
+          "template": "ecommerce_product",
+          "sections": ["product_images", "details", "reviews", "related"]
+        },
+        "cart.html": {
+          "type": "html",
+          "template": "ecommerce_cart",
+          "sections": ["cart_items", "summary", "checkout_button"]
+        },
+        "assets/css/shop.css": {
+          "type": "css",
+          "template": "ecommerce_styles",
+          "includes": ["product_grid", "cart", "forms", "responsive"]
+        },
+        "assets/js/shop.js": {
+          "type": "javascript",
+          "template": "ecommerce_js",
+          "features": ["cart_management", "product_filters", "image_zoom", "checkout"]
+        }
+      }
+    },
+    "blog": {
+      "name": "Blog Website",
+      "description": "Content-focused blog with articles and categories",
+      "folders": [
+        "assets/css",
+        "assets/js",
+        "assets/images/posts",
+        "posts",
+        "categories",
+        "archive"
+      ],
+      "files": {
+        "index.html": {
+          "type": "html",
+          "template": "blog_home",
+          "sections": ["featured_post", "recent_posts", "categories", "sidebar"]
+        },
+        "post.html": {
+          "type": "html",
+          "template": "blog_post",
+          "sections": ["post_header", "content", "comments", "related_posts"]
+        },
+        "category.html": {
+          "type": "html",
+          "template": "blog_category",
+          "sections": ["category_header", "post_list", "pagination"]
+        },
+        "archive.html": {
+          "type": "html",
+          "template": "blog_archive",
+          "sections": ["archive_nav", "post_timeline"]
+        },
+        "assets/css/blog.css": {
+          "type": "css",
+          "template": "blog_styles",
+          "includes": ["typography", "post_layout", "sidebar", "comments"]
+        },
+        "assets/js/blog.js": {
+          "type": "javascript",
+          "template": "blog_js",
+          "features": ["search", "comments", "social_share", "reading_progress"]
+        }
+      }
+    },
+    "landing": {
+      "name": "Landing Page",
+      "description": "Single-page marketing site with conversion focus",
+      "folders": [
+        "assets/css",
+        "assets/js",
+        "assets/images"
+      ],
+      "files": {
+        "index.html": {
+          "type": "html",
+          "template": "landing_page",
+          "sections": ["hero", "features", "benefits", "testimonials", "pricing", "cta", "footer"]
+        },
+        "assets/css/landing.css": {
+          "type": "css",
+          "template": "landing_styles",
+          "includes": ["hero_section", "feature_grid", "pricing_table", "animations"]
+        },
+        "assets/js/landing.js": {
+          "type": "javascript",
+          "template": "landing_js",
+          "features": ["scroll_animations", "form_validation", "analytics", "popup_modals"]
+        }
+      }
+    },
+    "restaurant": {
+      "name": "Restaurant Website",
+      "description": "Restaurant website with menu and reservations",
+      "folders": [
+        "assets/css",
+        "assets/js",
+        "assets/images/food",
+        "assets/images/gallery",
+        "menu",
+        "reservations"
+      ],
+      "files": {
+        "index.html": {
+          "type": "html",
+          "template": "restaurant_home",
+          "sections": ["hero", "about", "featured_dishes", "gallery", "contact"]
+        },
+        "menu.html": {
+          "type": "html",
+          "template": "restaurant_menu",
+          "sections": ["menu_categories", "dish_grid", "allergen_info"]
+        },
+        "reservations.html": {
+          "type": "html",
+          "template": "restaurant_booking",
+          "sections": ["booking_form", "availability", "policies"]
+        },
+        "assets/css/restaurant.css": {
+          "type": "css",
+          "template": "restaurant_styles",
+          "includes": ["food_gallery", "menu_layout", "booking_form"]
+        },
+        "assets/js/restaurant.js": {
+          "type": "javascript",
+          "template": "restaurant_js",
+          "features": ["reservation_system", "menu_filters", "image_gallery"]
+        }
+      }
+    }
+  },
+  "templates": {
+    "html_base": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>{{title}}</title>\n    <meta name=\"description\" content=\"{{description}}\">\n    <link rel=\"stylesheet\" href=\"{{css_path}}\">\n</head>\n<body>\n    {{content}}\n    <script src=\"{{js_path}}\"></script>\n</body>\n</html>",
+    "css_base": "/* {{website_name}} Styles */\n:root {\n    --primary-color: {{primary_color}};\n    --secondary-color: {{secondary_color}};\n    --text-color: {{text_color}};\n    --bg-color: {{bg_color}};\n    --font-family: {{font_family}};\n}\n\n* {\n    margin: 0;\n    padding: 0;\n    box-sizing: border-box;\n}\n\nbody {\n    font-family: var(--font-family);\n    color: var(--text-color);\n    background-color: var(--bg-color);\n    line-height: 1.6;\n}\n\n{{custom_styles}}",
+    "js_base": "// {{website_name}} JavaScript\n(function() {\n    'use strict';\n    \n    // Initialize when DOM is ready\n    document.addEventListener('DOMContentLoaded', function() {\n        init();\n    });\n    \n    function init() {\n        {{initialization_code}}\n    }\n    \n    {{custom_functions}}\n})();"
+  },
+  "color_schemes": {
+    "modern_blue": {
+      "primary": "#3B82F6",
+      "secondary": "#1E40AF", 
+      "accent": "#60A5FA",
+      "text": "#1F2937",
+      "background": "#FFFFFF",
+      "muted": "#F3F4F6"
+    },
+    "elegant_purple": {
+      "primary": "#8B5CF6",
+      "secondary": "#7C3AED",
+      "accent": "#A78BFA", 
+      "text": "#374151",
+      "background": "#FEFEFE",
+      "muted": "#F9FAFB"
+    },
+    "warm_orange": {
+      "primary": "#F59E0B",
+      "secondary": "#D97706",
+      "accent": "#FCD34D",
+      "text": "#1F2937", 
+      "background": "#FFFBEB",
+      "muted": "#FEF3C7"
+    },
+    "forest_green": {
+      "primary": "#10B981",
+      "secondary": "#047857",
+      "accent": "#34D399",
+      "text": "#1F2937",
+      "background": "#FFFFFF", 
+      "muted": "#ECFDF5"
+    },
+    "sunset_red": {
+      "primary": "#EF4444",
+      "secondary": "#DC2626",
+      "accent": "#F87171",
+      "text": "#1F2937",
+      "background": "#FFFFFF",
+      "muted": "#FEF2F2"
+    }
+  },
+  "fonts": {
+    "modern": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "elegant": "Playfair Display, Georgia, serif", 
+    "clean": "Helvetica Neue, Arial, sans-serif",
+    "creative": "Poppins, sans-serif",
+    "professional": "Source Sans Pro, sans-serif"
+  }
+}

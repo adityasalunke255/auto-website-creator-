@@ -1,25 +1,186 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacy • SiteGen</title><meta name="description" content="Privacy policy for SiteGen."><link rel="stylesheet" href="../assets/css/styles.css"></head><body data-base="../">
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><nav class="nav" aria-label="Main"><a class="logo" href="../">SiteGen</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span aria-hidden="true">☰</span></button><ul class="nav-links" id="mobile-menu"><li><a href="../">Home</a></li><li><a href="../templates/">Templates</a></li><li><a href="../editor/">Editor</a></li><li><a href="../pricing/">Pricing</a></li><li><a href="../about/">About</a></li><li><a href="../contact/">Contact</a></li><li><a href="./">Privacy</a></li></ul></nav></header>
-<main id="main" tabindex="-1">
-  <section class="card" aria-label="Privacy Policy">
-    <h1>Privacy Policy</h1>
-    <p>We value your privacy. This site stores no personal data in the browser beyond essential preferences. Any API interactions involving private keys run only through secure serverless functions; no keys are exposed to the frontend.</p>
-    <h2>Data Collection</h2>
-    <ul>
-      <li>Contact form submissions are relayed via a serverless function and not stored client-side.</li>
-      <li>Optional analytics, if enabled on your deployment, should respect Do Not Track and IP anonymization.</li>
-    </ul>
-    <h2>Third-Party Services</h2>
-    <p>Image search (Unsplash/Pexels) and AI copy generation (OpenAI) are proxied through serverless endpoints. See <code>/api/images</code> and <code>/api/generate-copy</code> for details.</p>
-    <h2>Your Controls</h2>
-    <ul>
-      <li>You may request deletion of any relay-stored messages by contacting the site owner.</li>
-      <li>Use the editor to export static assets without sending data to third parties.</li>
-    </ul>
-    <p class="muted">Last updated: <time id="last-updated">2025-08-28</time></p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - AI Creator Studio</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/modern-styles.css">
+  <link rel="stylesheet" href="../assets/css/cute-robot.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="container">
+  <section class="privacy-policy">
+    <h1>🔒 Your Privacy & Data Protection</h1>
+    <p class="intro">We believe in complete transparency about how your data is handled. Here's everything you need to know:</p>
+    
+    <div class="privacy-card">
+      <h2>✨ What We Collect</h2>
+      <ul>
+        <li><strong>Project Inputs:</strong> Business name, industry, and style preferences you provide</li>
+        <li><strong>Generated Content:</strong> AI-created websites stored temporarily for your download</li>
+        <li><strong>Usage Analytics:</strong> Anonymous performance metrics to improve our AI</li>
+        <li><strong>Feedback:</strong> Ratings and comments you choose to share (helps AI learn!)</li>
+      </ul>
+    </div>
+
+    <div class="privacy-card">
+      <h2>🛡️ How We Protect Your Data</h2>
+      <ul>
+        <li><strong>No Personal Info Required:</strong> Create websites without accounts or emails</li>
+        <li><strong>Secure Processing:</strong> All AI requests are encrypted and proxied safely</li>
+        <li><strong>Temporary Storage:</strong> Generated content auto-deletes after 30 days</li>
+        <li><strong>Anonymous Analytics:</strong> No tracking of personal information</li>
+      </ul>
+    </div>
+
+    <div class="privacy-card">
+      <h2>🤖 AI & Third-Party Services</h2>
+      <p>We use trusted AI services to create your websites:</p>
+      <ul>
+        <li><strong>OpenAI:</strong> Powers our intelligent content generation</li>
+        <li><strong>Image Services:</strong> Unsplash & Pexels for stock photos (when requested)</li>
+        <li><strong>All Proxied:</strong> Your data never goes directly to third parties</li>
+      </ul>
+    </div>
+
+    <div class="privacy-card">
+      <h2>🎯 Your Control & Rights</h2>
+      <ul>
+        <li><strong>Download Anytime:</strong> Get your generated files instantly</li>
+        <li><strong>Delete Requests:</strong> Contact us to remove any stored data</li>
+        <li><strong>Opt-Out:</strong> Disable analytics in your browser settings</li>
+        <li><strong>Export Only:</strong> Use offline mode for complete privacy</li>
+      </ul>
+    </div>
+
+    <div class="privacy-card highlight">
+      <h2>💡 Why This Matters</h2>
+      <p>Your privacy enables our AI to:</p>
+      <ul>
+        <li>Create better websites by learning from anonymous usage patterns</li>
+        <li>Improve generation speed and quality over time</li>
+        <li>Provide personalized suggestions without storing personal data</li>
+        <li>Build a more helpful and intelligent creative assistant</li>
+      </ul>
+    </div>
+
+    <div class="contact-section">
+      <h2>📧 Questions?</h2>
+      <p>Have privacy concerns or want to know more? We're here to help!</p>
+      <a href="../contact/" class="btn btn-primary">Contact Us</a>
+    </div>
+
+    <p class="muted">Last updated: <time id="last-updated">January 2025</time> • Built with ❤️ by AI Creator Studio</p>
   </section>
 </main>
-<footer class="site-footer"><small>© <span id="year"></span> SiteGen · <a href="./">Privacy</a></small></footer>
-<script type="module" src="../assets/js/app.js"></script>
+
+<script src="../assets/js/cute-robot.js"></script>
+<script>
+  // Update year
+  document.getElementById('year')?.textContent = new Date().getFullYear();
+  
+  // Add smooth scrolling
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+<style>
+  .privacy-policy {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+  }
+  
+  .privacy-policy h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  
+  .intro {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  
+  .privacy-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    border: 1px solid #e5e7eb;
+  }
+  
+  .privacy-card.highlight {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-color: #0ea5e9;
+  }
+  
+  .privacy-card h2 {
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  
+  .privacy-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .privacy-card li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  
+  .privacy-card li:last-child {
+    border-bottom: none;
+  }
+  
+  .contact-section {
+    text-align: center;
+    padding: 2rem;
+    background: #f9fafb;
+    border-radius: 1rem;
+    margin: 2rem 0;
+  }
+  
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  }
+  
+  .muted {
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-top: 2rem;
+  }
+</style>
 </body></html>

@@ -1,9 +1,371 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Templates • SiteGen</title><link rel="stylesheet" href="../assets/css/styles.css"></head><body data-base="../">
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><nav class="nav" aria-label="Main"><a class="logo" href="../">SiteGen</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span aria-hidden="true">☰</span></button><ul class="nav-links" id="mobile-menu"><li><a href="../">Home</a></li><li><a href="./">Templates</a></li><li><a href="../editor/">Editor</a></li><li><a href="../pricing/">Pricing</a></li><li><a href="../about/">About</a></li><li><a href="../contact/">Contact</a></li><li><a href="../privacy/">Privacy</a></li></ul></nav></header>
-<main id="main" tabindex="-1">
-  <section class="gallery" aria-label="Template Gallery"><h1>Templates</h1><ul class="grid" id="tpl-grid"></ul></section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Templates Gallery - AI Creator Studio</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/modern-styles.css">
+  <link rel="stylesheet" href="../assets/css/cute-robot.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="container">
+  <section class="templates-section">
+    <h1>🎨 AI-Generated Templates</h1>
+    <p class="intro">Explore stunning website templates created by our AI. Each template is unique, modern, and ready to customize!</p>
+    
+    <div class="template-filters">
+      <button class="filter-btn active" data-filter="all">All Templates</button>
+      <button class="filter-btn" data-filter="business">🏢 Business</button>
+      <button class="filter-btn" data-filter="portfolio">🎯 Portfolio</button>
+      <button class="filter-btn" data-filter="ecommerce">🛒 E-commerce</button>
+      <button class="filter-btn" data-filter="blog">📝 Blog</button>
+      <button class="filter-btn" data-filter="landing">🚀 Landing Page</button>
+    </div>
+    
+    <div class="templates-grid" id="templates-grid">
+      <!-- Templates will be loaded here -->
+    </div>
+    
+    <div class="ai-generation-section">
+      <h2>🤖 Want Something Unique?</h2>
+      <p>Let our AI create a completely custom template just for you!</p>
+      <a href="../" class="btn btn-primary">Generate Custom Template</a>
+    </div>
+  </section>
 </main>
-<footer class="site-footer"><small>© <span id="year"></span> SiteGen</small></footer>
-<script type="module" src="../assets/js/app.js"></script>
-</body></html>
+
+<script src="../assets/js/cute-robot.js"></script>
+<script>
+  // Template data - AI-generated examples
+  const templates = [
+    {
+      id: 1,
+      name: "Modern Business",
+      category: "business",
+      description: "Clean, professional design perfect for consulting and corporate websites",
+      preview: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f8fafc' width='400' height='300'/%3E%3Crect fill='%235B8DEF' width='400' height='60'/%3E%3Ctext x='20' y='35' fill='white' font-family='Arial' font-size='18' font-weight='bold'%3EBusiness Pro%3C/text%3E%3Crect fill='%23e2e8f0' x='20' y='80' width='360' height='40' rx='8'/%3E%3Crect fill='%23cbd5e1' x='20' y='140' width='170' height='120' rx='8'/%3E%3Crect fill='%23cbd5e1' x='210' y='140' width='170' height='120' rx='8'/%3E%3C/svg%3E",
+      features: ["Responsive Design", "Contact Forms", "Service Pages", "Team Sections"],
+      aiGenerated: true
+    },
+    {
+      id: 2,
+      name: "Creative Portfolio",
+      category: "portfolio",
+      description: "Showcase your work with this stunning visual portfolio template",
+      preview: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23111827' width='400' height='300'/%3E%3Ccircle fill='%2322D3EE' cx='200' cy='80' r='30'/%3E%3Ctext x='200' y='130' fill='white' font-family='Arial' font-size='16' text-anchor='middle'%3ECreative Studio%3C/text%3E%3Crect fill='%23374151' x='50' y='160' width='80' height='80' rx='8'/%3E%3Crect fill='%23374151' x='160' y='160' width='80' height='80' rx='8'/%3E%3Crect fill='%23374151' x='270' y='160' width='80' height='80' rx='8'/%3E%3C/svg%3E",
+      features: ["Gallery Layouts", "Project Showcases", "About Section", "Contact Integration"],
+      aiGenerated: true
+    },
+    {
+      id: 3,
+      name: "E-commerce Store",
+      category: "ecommerce",
+      description: "Complete online store template with product catalogs and shopping features",
+      preview: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23fef7ff' width='400' height='300'/%3E%3Crect fill='%23a855f7' width='400' height='50'/%3E%3Ctext x='20' y='30' fill='white' font-family='Arial' font-size='16' font-weight='bold'%3EShop Now%3C/text%3E%3Crect fill='%23e879f9' x='20' y='70' width='110' height='100' rx='8'/%3E%3Crect fill='%23e879f9' x='145' y='70' width='110' height='100' rx='8'/%3E%3Crect fill='%23e879f9' x='270' y='70' width='110' height='100' rx='8'/%3E%3Crect fill='%23c084fc' x='20' y='190' width='360' height='30' rx='4'/%3E%3C/svg%3E",
+      features: ["Product Grid", "Shopping Cart", "Checkout Process", "Payment Integration"],
+      aiGenerated: true
+    },
+    {
+      id: 4,
+      name: "Tech Blog",
+      category: "blog",
+      description: "Modern blog template perfect for tech content and articles",
+      preview: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f0f9ff' width='400' height='300'/%3E%3Crect fill='%230ea5e9' width='400' height='40'/%3E%3Ctext x='20' y='25' fill='white' font-family='Arial' font-size='14' font-weight='bold'%3ETech Blog%3C/text%3E%3Crect fill='%23bae6fd' x='20' y='60' width='360' height='60' rx='8'/%3E%3Crect fill='%23e0f2fe' x='20' y='140' width='170' height='120' rx='8'/%3E%3Crect fill='%23e0f2fe' x='210' y='140' width='170' height='120' rx='8'/%3E%3C/svg%3E",
+      features: ["Article Layouts", "Category Pages", "Search Function", "Comment System"],
+      aiGenerated: true
+    },
+    {
+      id: 5,
+      name: "Startup Landing",
+      category: "landing",
+      description: "High-converting landing page template for startups and products",
+      preview: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23fefce8' width='400' height='300'/%3E%3Crect fill='%23eab308' width='400' height='80'/%3E%3Ctext x='200' y='45' fill='white' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle'%3ELaunch Pro%3C/text%3E%3Crect fill='%23fbbf24' x='50' y='120' width='300' height='40' rx='20'/%3E%3Crect fill='%23f59e0b' x='100' y='180' width='200' height='30' rx='15'/%3E%3C/svg%3E",
+      features: ["Hero Sections", "Feature Lists", "Testimonials", "CTA Buttons"],
+      aiGenerated: true
+    },
+    {
+      id: 6,
+      name: "Restaurant Menu",
+      category: "business",
+      description: "Elegant restaurant template with menu displays and booking features",
+      preview: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23fef2f2' width='400' height='300'/%3E%3Crect fill='%23dc2626' width='400' height='60'/%3E%3Ctext x='200' y='35' fill='white' font-family='Arial' font-size='16' font-weight='bold' text-anchor='middle'%3EBistro Deluxe%3C/text%3E%3Crect fill='%23fca5a5' x='20' y='80' width='360' height='80' rx='8'/%3E%3Crect fill='%23f87171' x='20' y='180' width='170' height='80' rx='8'/%3E%3Crect fill='%23f87171' x='210' y='180' width='170' height='80' rx='8'/%3E%3C/svg%3E",
+      features: ["Menu Sections", "Reservation System", "Gallery", "Location Map"],
+      aiGenerated: true
+    }
+  ];
+
+  // Render templates
+  function renderTemplates(templatesToShow = templates) {
+    const grid = document.getElementById('templates-grid');
+    grid.innerHTML = templatesToShow.map(template => `
+      <div class="template-card" data-category="${template.category}">
+        <div class="template-preview">
+          <img src="${template.preview}" alt="${template.name} preview" loading="lazy">
+          <div class="template-overlay">
+            <button class="btn btn-primary" onclick="useTemplate(${template.id})">Use Template</button>
+            <button class="btn btn-secondary" onclick="previewTemplate(${template.id})">Preview</button>
+          </div>
+        </div>
+        <div class="template-info">
+          <h3>${template.name}</h3>
+          <p>${template.description}</p>
+          <div class="template-features">
+            ${template.features.map(feature => `<span class="feature-tag">${feature}</span>`).join('')}
+          </div>
+          ${template.aiGenerated ? '<div class="ai-badge">🤖 AI Generated</div>' : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Filter functionality
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Update active state
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // Filter templates
+      const filter = btn.dataset.filter;
+      const filtered = filter === 'all' ? templates : templates.filter(t => t.category === filter);
+      renderTemplates(filtered);
+    });
+  });
+
+  // Template actions
+  function useTemplate(id) {
+    const template = templates.find(t => t.id === id);
+    alert(`🚀 Starting with "${template.name}" template!\n\nThis will:\n• Load the template structure\n• Apply AI customizations\n• Generate your unique version\n\nRedirecting to AI Creator...`);
+    // In real implementation, this would redirect to main generator with template preset
+    window.location.href = '../';
+  }
+
+  function previewTemplate(id) {
+    const template = templates.find(t => t.id === id);
+    alert(`👀 Preview "${template.name}"\n\nFeatures:\n${template.features.map(f => `• ${f}`).join('\n')}\n\nThis template includes:\n• Responsive design\n• Modern styling\n• AI-optimized content\n• Easy customization`);
+  }
+
+  // Initialize
+  renderTemplates();
+</script>
+
+<style>
+  .templates-section {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 2rem;
+  }
+  
+  .templates-section h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  
+  .intro {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+  
+  .template-filters {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+  
+  .filter-btn {
+    padding: 0.75rem 1.5rem;
+    border: 2px solid #e5e7eb;
+    background: white;
+    color: var(--text);
+    border-radius: 2rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+  }
+  
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-bottom: 4rem;
+  }
+  
+  .template-card {
+    background: white;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s;
+  }
+  
+  .template-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+  }
+  
+  .template-preview {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+  }
+  
+  .template-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .template-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+  .template-card:hover .template-overlay {
+    opacity: 1;
+  }
+  
+  .template-info {
+    padding: 1.5rem;
+  }
+  
+  .template-info h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  
+  .template-info p {
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  
+  .template-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .feature-tag {
+    background: #f3f4f6;
+    color: var(--text);
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  
+  .ai-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-block;
+  }
+  
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+  }
+  
+  .btn-secondary {
+    background: #6b7280;
+    color: white;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  }
+  
+  .ai-generation-section {
+    text-align: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 3rem 2rem;
+    border-radius: 1rem;
+    margin-top: 4rem;
+  }
+  
+  .ai-generation-section h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  
+  .ai-generation-section p {
+    font-size: 1.125rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+  }
+  
+  .ai-generation-section .btn {
+    background: white;
+    color: var(--primary);
+    font-size: 1.125rem;
+    padding: 1rem 2rem;
+  }
+  
+  @media (max-width: 768px) {
+    .templates-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .template-filters {
+      justify-content: flex-start;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+    }
+    
+    .filter-btn {
+      white-space: nowrap;
+    }
+  }
+</style>
+</body>
+</html>

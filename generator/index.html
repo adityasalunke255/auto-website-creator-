@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Website Generator - AI Creator Studio</title>
+    <link rel="stylesheet" href="../assets/css/modern-styles.css">
+    <link rel="stylesheet" href="../assets/css/modern-components.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .generator-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .generator-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .generator-form {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .website-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .website-type {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .website-type input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .website-type-card {
+            padding: 1.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .website-type input[type="radio"]:checked + .website-type-card {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .website-type-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .website-type-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .website-type-desc {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        .color-schemes {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        .color-scheme {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .color-scheme input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .color-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            border: 3px solid transparent;
+            display: flex;
+            transition: all 0.3s;
+        }
+        
+        .color-scheme input[type="radio"]:checked + .color-preview {
+            border-color: #3b82f6;
+            transform: scale(1.1);
+        }
+        
+        .color-strip {
+            flex: 1;
+            height: 100%;
+        }
+        
+        .color-strip:first-child {
+            border-radius: 5px 0 0 5px;
+        }
+        
+        .color-strip:last-child {
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress-container {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .results-container {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .success-message {
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            color: #047857;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .file-list {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="generator-container">
+        <div class="generator-header">
+            <h1>🚀 AI Website Generator</h1>
+            <p>Create complete websites with AI - from structure to code</p>
+        </div>
+        
+        <form id="generator-form" class="generator-form">
+            <div class="form-group">
+                <label>Website Type</label>
+                <div class="website-types">
+                    <div class="website-type">
+                        <input type="radio" name="websiteType" value="business" id="type-business" checked>
+                        <label for="type-business" class="website-type-card">
+                            <div class="website-type-icon">🏢</div>
+                            <div class="website-type-name">Business</div>
+                            <div class="website-type-desc">Professional business site</div>
+                        </label>
+                    </div>
+                    <div class="website-type">
+                        <input type="radio" name="websiteType" value="portfolio" id="type-portfolio">
+                        <label for="type-portfolio" class="website-type-card">
+                            <div class="website-type-icon">🎨</div>
+                            <div class="website-type-name">Portfolio</div>
+                            <div class="website-type-desc">Creative showcase</div>
+                        </label>
+                    </div>
+                    <div class="website-type">
+                        <input type="radio" name="websiteType" value="ecommerce" id="type-ecommerce">
+                        <label for="type-ecommerce" class="website-type-card">
+                            <div class="website-type-icon">🛒</div>
+                            <div class="website-type-name">E-commerce</div>
+                            <div class="website-type-desc">Online store</div>
+                        </label>
+                    </div>
+                    <div class="website-type">
+                        <input type="radio" name="websiteType" value="blog" id="type-blog">
+                        <label for="type-blog" class="website-type-card">
+                            <div class="website-type-icon">📝</div>
+                            <div class="website-type-name">Blog</div>
+                            <div class="website-type-desc">Content platform</div>
+                        </label>
+                    </div>
+                    <div class="website-type">
+                        <input type="radio" name="websiteType" value="restaurant" id="type-restaurant">
+                        <label for="type-restaurant" class="website-type-card">
+                            <div class="website-type-icon">🍽️</div>
+                            <div class="website-type-name">Restaurant</div>
+                            <div class="website-type-desc">Food & dining</div>
+                        </label>
+                    </div>
+                    <div class="website-type">
+                        <input type="radio" name="websiteType" value="landing" id="type-landing">
+                        <label for="type-landing" class="website-type-card">
+                            <div class="website-type-icon">🚀</div>
+                            <div class="website-type-name">Landing</div>
+                            <div class="website-type-desc">Single page site</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="businessName">Business/Project Name *</label>
+                    <input type="text" id="businessName" name="businessName" required placeholder="Enter your business name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Describe your business or project"></textarea>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Color Scheme</label>
+                <div class="color-schemes">
+                    <div class="color-scheme">
+                        <input type="radio" name="colorScheme" value="modern_blue" id="color-modern-blue" checked>
+                        <label for="color-modern-blue" class="color-preview">
+                            <div class="color-strip" style="background: #3B82F6;"></div>
+                            <div class="color-strip" style="background: #1E40AF;"></div>
+                            <div class="color-strip" style="background: #60A5FA;"></div>
+                        </label>
+                    </div>
+                    <div class="color-scheme">
+                        <input type="radio" name="colorScheme" value="elegant_purple" id="color-elegant-purple">
+                        <label for="color-elegant-purple" class="color-preview">
+                            <div class="color-strip" style="background: #8B5CF6;"></div>
+                            <div class="color-strip" style="background: #7C3AED;"></div>
+                            <div class="color-strip" style="background: #A78BFA;"></div>
+                        </label>
+                    </div>
+                    <div class="color-scheme">
+                        <input type="radio" name="colorScheme" value="warm_orange" id="color-warm-orange">
+                        <label for="color-warm-orange" class="color-preview">
+                            <div class="color-strip" style="background: #F59E0B;"></div>
+                            <div class="color-strip" style="background: #D97706;"></div>
+                            <div class="color-strip" style="background: #FCD34D;"></div>
+                        </label>
+                    </div>
+                    <div class="color-scheme">
+                        <input type="radio" name="colorScheme" value="forest_green" id="color-forest-green">
+                        <label for="color-forest-green" class="color-preview">
+                            <div class="color-strip" style="background: #10B981;"></div>
+                            <div class="color-strip" style="background: #047857;"></div>
+                            <div class="color-strip" style="background: #34D399;"></div>
+                        </label>
+                    </div>
+                    <div class="color-scheme">
+                        <input type="radio" name="colorScheme" value="sunset_red" id="color-sunset-red">
+                        <label for="color-sunset-red" class="color-preview">
+                            <div class="color-strip" style="background: #EF4444;"></div>
+                            <div class="color-strip" style="background: #DC2626;"></div>
+                            <div class="color-strip" style="background: #F87171;"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="fontStyle">Font Style</label>
+                <select id="fontStyle" name="fontStyle">
+                    <option value="modern">Modern (Inter)</option>
+                    <option value="elegant">Elegant (Playfair Display)</option>
+                    <option value="clean">Clean (Helvetica)</option>
+                    <option value="creative">Creative (Poppins)</option>
+                    <option value="professional">Professional (Source Sans Pro)</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="generate-btn" id="generate-btn">
+                🎨 Generate Complete Website
+            </button>
+        </form>
+        
+        <div id="progress-container" class="progress-container">
+            <h3>🔄 Generating Your Website...</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p id="progress-text">Initializing AI generators...</p>
+        </div>
+        
+        <div id="results-container" class="results-container">
+            <div class="success-message">
+                <strong>✅ Website Generated Successfully!</strong>
+                <p>Your complete website has been created with all files and folder structure.</p>
+            </div>
+            
+            <div id="website-info">
+                <!-- Website info will be populated here -->
+            </div>
+            
+            <div class="file-list" id="file-list">
+                <!-- File list will be populated here -->
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="preview-btn">👀 Preview Website</button>
+                <button class="btn btn-secondary" id="download-btn">📥 Download Files</button>
+                <button class="btn btn-primary" id="deploy-btn">🚀 Deploy to Web</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="generator.js"></script>
+</body>
+</html>

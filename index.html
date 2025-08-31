@@ -1,140 +1,435 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Durable-style Site Generator</title>
-  <meta name="description" content="Build and deploy beautiful, responsive websites with AI assistance. Vanilla JS + serverless proxies." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="./assets/css/styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Creator Studio - Build Anything with AI</title>
+    <meta name="description" content="Revolutionary AI-powered website creator with multi-agent collaboration. Create stunning websites, apps, and digital experiences instantly." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/modern-styles.css" />
+    <link rel="stylesheet" href="./assets/css/modern-components.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
 </head>
 <body data-base="./">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" role="banner">
-    <nav class="nav" role="navigation" aria-label="Main">
-      <a class="logo" href="./">SiteGen</a>
-      <button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span aria-hidden="true">☰</span></button>
-      <ul class="nav-links" id="mobile-menu">
-        <li><a href="./">Home</a></li>
-        <li><a href="templates/">Templates</a></li>
-        <li><a href="editor/">Editor</a></li>
-        <li><a href="pricing/">Pricing</a></li>
-        <li><a href="about/">About</a></li>
-        <li><a href="contact/">Contact</a></li>
-        <li><a href="privacy/">Privacy</a></li>
-      </ul>
-    </nav>
-  </header>
-  <main id="main" tabindex="-1">
-    <section class="ai-council">
-      <div class="left">
-        <div class="stepper">
-          <div class="step active">1. Describe</div>
-          <div class="step">2. Council Debates</div>
-          <div class="step">3. Preview & Edit</div>
-          <div class="step">4. Deploy</div>
-        </div>
-        
-        <h2>AI Council</h2>
-        <form id="agent-form" class="agent-form">
-          <input name="business_name" placeholder="Business name" required />
-          <input name="industry" placeholder="Industry (e.g., SaaS, Agency)" />
-          <select name="tone">
-            <option>Professional</option>
-            <option>Playful</option>
-            <option>Bold</option>
-            <option>Minimal</option>
-          </select>
-          <input name="color" type="color" value="#5B8DEF" />
-          <textarea name="prompt" placeholder="Describe the site you want... (e.g., Modern landing page with pricing tiers)" rows="3" required></textarea>
-          <button id="agent-send" type="submit">Start AI Council</button>
-        </form>
-        
-        <div class="agents-preview">
-          <div class="agent-card" data-agent="researcher">
-            <div class="agent-avatar">📊</div>
-            <div class="agent-info">
-              <h4>Researcher</h4>
-              <p class="agent-status">Ready</p>
-            </div>
-          </div>
-          <div class="agent-card" data-agent="copywriter">
-            <div class="agent-avatar">✍️</div>
-            <div class="agent-info">
-              <h4>Copywriter</h4>
-              <p class="agent-status">Ready</p>
-            </div>
-          </div>
-          <div class="agent-card" data-agent="designer">
-            <div class="agent-avatar">🎨</div>
-            <div class="agent-info">
-              <h4>Designer</h4>
-              <p class="agent-status">Ready</p>
-            </div>
-          </div>
-          <div class="agent-card" data-agent="critic">
-            <div class="agent-avatar">🔍</div>
-            <div class="agent-info">
-              <h4>Critic</h4>
-              <p class="agent-status">Ready</p>
-            </div>
-          </div>
-        </div>
-        
-        <ul id="ai-council" class="chat" aria-live="polite"></ul>
-      </div>
-      <div class="right">
-        <div class="toolbar">
-          <button id="btn-save" disabled>Save Draft</button>
-          <button id="btn-push" disabled>Push to GitHub</button>
-          <button id="btn-deploy" disabled>Deploy to Vercel</button>
-          <button id="theme-toggle" class="theme-toggle" title="Toggle theme">🌙</button>
-        </div>
-        <iframe id="preview-frame" title="Live preview" sandbox="allow-scripts allow-same-origin" srcdoc="<html><body style='font-family:system-ui;padding:2rem;text-align:center;color:#666;background:#f8f9fa;'><h2>Preview will appear here</h2><p>Submit a project prompt to see your AI-generated site.</p></body></html>"></iframe>
-      </div>
-    </section>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="floating-particles"></div>
+    </div>
 
-    <!-- Legacy Generator (fallback) -->
-    <section class="generator" aria-label="Legacy Generator">
-      <details>
-        <summary>Legacy Generator (fallback)</summary>
-        <form id="gen-form" class="card" aria-describedby="gen-help">
-          <div class="row">
-            <label>Business Name
-              <input name="business_name" required placeholder="Acme Labs" />
-            </label>
-            <label>Industry
-              <select name="industry">
-                <option>SaaS</option><option>Agency</option><option>Ecommerce</option><option>Portfolio</option><option>Consulting</option>
-              </select>
-            </label>
-            <label>Tone
-              <select name="tone">
-                <option>Professional</option><option>Friendly</option><option>Bold</option><option>Minimal</option>
-              </select>
-            </label>
-            <label>Accent Color
-              <input name="color" type="color" value="#5B8DEF" />
-            </label>
-          </div>
-          <p id="gen-help" class="muted">We proxy all AI/image requests through secure serverless functions. No keys in the browser.</p>
-          <button class="btn btn-primary" type="submit">Generate Copy</button>
-        </form>
-        <div class="preview card" id="copy-preview" aria-live="polite"></div>
-      </details>
-    </section>
+    <!-- Header -->
+    <header class="modern-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M12 22V12" stroke="currentColor" stroke-width="2"/>
+                            <path d="M2 7L12 12L22 7" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <span class="brand-name">AI Creator</span>
+                        <span class="brand-tagline">Studio</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="header-nav">
+                <button class="nav-btn active" data-section="create">Create</button>
+                <button class="nav-btn" data-section="generator">Generator</button>
+                <button class="nav-btn" data-section="templates">Templates</button>
+                <button class="nav-btn" data-section="projects">Projects</button>
+            </nav>
+            <div class="header-actions">
+                <button id="theme-toggle" class="action-btn theme-toggle" aria-label="Toggle theme">
+                    <svg class="theme-icon moon" viewBox="0 0 24 24" fill="none">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    <svg class="theme-icon sun" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Create Section -->
+        <section id="create-section" class="content-section active">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span class="badge-text">✨ AI-Powered Creation</span>
+                    </div>
+                    <h1 class="hero-title">
+                        Build <span class="gradient-text">Anything</span> with AI
+                    </h1>
+                    <p class="hero-description">
+                        Revolutionary multi-agent AI system that creates complete websites, applications, and digital experiences. 
+                        Watch as four specialized AI agents collaborate to bring your vision to life.
+                    </p>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number">4</span>
+                            <span class="stat-label">AI Agents</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">∞</span>
+                            <span class="stat-label">Possibilities</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">Code Required</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-    <section class="gallery" aria-label="Template Gallery">
-      <h2>Templates</h2>
-      <ul class="grid" id="tpl-grid"></ul>
-    </section>
-  </main>
+            <!-- AI Creation Interface -->
+            <div class="creation-interface">
+                <div class="interface-left">
+                    <!-- Progress Steps -->
+                    <div class="progress-steps">
+                        <div class="step active" data-step="1">
+                            <div class="step-icon">💭</div>
+                            <div class="step-content">
+                                <span class="step-title">Describe</span>
+                                <span class="step-subtitle">Your Vision</span>
+                            </div>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-icon">🤖</div>
+                            <div class="step-content">
+                                <span class="step-title">AI Council</span>
+                                <span class="step-subtitle">Collaborates</span>
+                            </div>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-icon">🎨</div>
+                            <div class="step-content">
+                                <span class="step-title">Generate</span>
+                                <span class="step-subtitle">& Preview</span>
+                            </div>
+                        </div>
+                        <div class="step" data-step="4">
+                            <div class="step-icon">🚀</div>
+                            <div class="step-content">
+                                <span class="step-title">Deploy</span>
+                                <span class="step-subtitle">Live Site</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Creation Form -->
+                    <div class="creation-form">
+                        <form id="agent-form" class="modern-form">
+                            <div class="form-group">
+                                <label class="form-label">Project Name</label>
+                                <input name="business_name" class="form-input" placeholder="My Awesome Project" required />
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Project Type</label>
+                                    <select name="industry" class="form-select">
+                                        <option value="saas">🚀 SaaS Platform</option>
+                                        <option value="ecommerce">🛒 E-commerce Store</option>
+                                        <option value="portfolio">🎨 Creative Portfolio</option>
+                                        <option value="business">🏢 Business Website</option>
+                                        <option value="blog">📝 Blog & Content</option>
+                                        <option value="landing">📱 Landing Page</option>
+                                        <option value="dashboard">📊 Admin Dashboard</option>
+                                        <option value="app">💻 Web Application</option>
+                                        <option value="restaurant">🍽️ Restaurant & Food</option>
+                                        <option value="agency">🎯 Marketing Agency</option>
+                                        <option value="education">🎓 Education Platform</option>
+                                        <option value="healthcare">🏥 Healthcare & Medical</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Design Style</label>
+                                    <select name="tone" class="form-select">
+                                        <option value="modern">✨ Modern & Clean</option>
+                                        <option value="minimalist">🎯 Minimalist</option>
+                                        <option value="bold">💥 Bold & Vibrant</option>
+                                        <option value="professional">👔 Professional</option>
+                                        <option value="creative">🎨 Creative & Artistic</option>
+                                        <option value="playful">🎪 Playful & Fun</option>
+                                        <option value="luxury">💎 Luxury & Premium</option>
+                                        <option value="tech">🤖 Tech & Futuristic</option>
+                                        <option value="organic">🌿 Organic & Natural</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Target Audience</label>
+                                    <select name="audience" class="form-select">
+                                        <option value="general">👥 General Public</option>
+                                        <option value="business">💼 Business Professionals</option>
+                                        <option value="developers">👨‍💻 Developers & Tech</option>
+                                        <option value="creatives">🎨 Creatives & Artists</option>
+                                        <option value="students">🎓 Students & Education</option>
+                                        <option value="entrepreneurs">🚀 Entrepreneurs</option>
+                                        <option value="consumers">🛍️ Consumers & Shoppers</option>
+                                        <option value="healthcare">🏥 Healthcare Professionals</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Complexity Level</label>
+                                    <select name="complexity" class="form-select">
+                                        <option value="simple">🎯 Simple & Focused</option>
+                                        <option value="moderate">⚖️ Moderate Features</option>
+                                        <option value="advanced">🚀 Advanced & Rich</option>
+                                        <option value="enterprise">🏢 Enterprise Level</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Key Features (Select Multiple)</label>
+                                <div class="feature-grid">
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="animations">
+                                        <span class="checkmark">✨</span>
+                                        <span class="feature-text">Animations & Effects</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="responsive">
+                                        <span class="checkmark">📱</span>
+                                        <span class="feature-text">Mobile Responsive</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="dark-mode">
+                                        <span class="checkmark">🌙</span>
+                                        <span class="feature-text">Dark Mode</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="forms">
+                                        <span class="checkmark">📝</span>
+                                        <span class="feature-text">Contact Forms</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="gallery">
+                                        <span class="checkmark">🖼️</span>
+                                        <span class="feature-text">Image Gallery</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="blog">
+                                        <span class="checkmark">📰</span>
+                                        <span class="feature-text">Blog System</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="ecommerce">
+                                        <span class="checkmark">🛒</span>
+                                        <span class="feature-text">E-commerce</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="analytics">
+                                        <span class="checkmark">📊</span>
+                                        <span class="feature-text">Analytics</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="seo">
+                                        <span class="checkmark">🔍</span>
+                                        <span class="feature-text">SEO Optimized</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="social">
+                                        <span class="checkmark">📲</span>
+                                        <span class="feature-text">Social Integration</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="multilingual">
+                                        <span class="checkmark">🌍</span>
+                                        <span class="feature-text">Multi-language</span>
+                                    </label>
+                                    <label class="feature-checkbox">
+                                        <input type="checkbox" name="features" value="api">
+                                        <span class="checkmark">🔌</span>
+                                        <span class="feature-text">API Integration</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Primary Color</label>
+                                <div class="color-picker-wrapper">
+                                    <input name="color" type="color" value="#6366f1" class="color-picker" />
+                                    <div class="color-presets">
+                                        <button type="button" class="color-preset" data-color="#6366f1" style="background: #6366f1;"></button>
+                                        <button type="button" class="color-preset" data-color="#8b5cf6" style="background: #8b5cf6;"></button>
+                                        <button type="button" class="color-preset" data-color="#06b6d4" style="background: #06b6d4;"></button>
+                                        <button type="button" class="color-preset" data-color="#10b981" style="background: #10b981;"></button>
+                                        <button type="button" class="color-preset" data-color="#f59e0b" style="background: #f59e0b;"></button>
+                                        <button type="button" class="color-preset" data-color="#ef4444" style="background: #ef4444;"></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Describe Your Vision</label>
+                                <textarea name="prompt" class="form-textarea" placeholder="Describe what you want to create... Be as detailed as possible. For example: 'A modern SaaS landing page with hero section, features, testimonials, and pricing. Clean design with gradients and animations.'" rows="4" required></textarea>
+                            </div>
+
+                            <button id="agent-send" type="submit" class="create-button">
+                                <span class="button-text">Start AI Creation</span>
+                                <div class="button-loader">
+                                    <div class="loader-dot"></div>
+                                    <div class="loader-dot"></div>
+                                    <div class="loader-dot"></div>
+                                </div>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- AI Agents -->
+                    <div class="ai-agents">
+                        <h3 class="agents-title">AI Council Members</h3>
+                        <div class="agents-grid">
+                            <div class="agent-card modern" data-agent="researcher">
+                                <div class="agent-avatar">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M9 11H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z" stroke="currentColor" stroke-width="2"/>
+                                        <path d="M17 11h-2a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z" stroke="currentColor" stroke-width="2"/>
+                                        <path d="M12 3v8" stroke="currentColor" stroke-width="2"/>
+                                        <path d="M8 7l4-4 4 4" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                                <div class="agent-info">
+                                    <h4 class="agent-name">Researcher</h4>
+                                    <p class="agent-role">Analyzes requirements & user needs</p>
+                                    <div class="agent-status">Ready</div>
+                                </div>
+                            </div>
+
+                            <div class="agent-card modern" data-agent="copywriter">
+                                <div class="agent-avatar">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2"/>
+                                        <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2"/>
+                                        <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2"/>
+                                        <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2"/>
+                                        <polyline points="10,9 9,9 8,9" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                                <div class="agent-info">
+                                    <h4 class="agent-name">Copywriter</h4>
+                                    <p class="agent-role">Creates compelling content & copy</p>
+                                    <div class="agent-status">Ready</div>
+                                </div>
+                            </div>
+
+                            <div class="agent-card modern" data-agent="designer">
+                                <div class="agent-avatar">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M12 19l7-7 3 3-7 7-3-3z" stroke="currentColor" stroke-width="2"/>
+                                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" stroke="currentColor" stroke-width="2"/>
+                                        <path d="M2 2l7.586 7.586" stroke="currentColor" stroke-width="2"/>
+                                        <circle cx="11" cy="11" r="2" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                                <div class="agent-info">
+                                    <h4 class="agent-name">Designer</h4>
+                                    <p class="agent-role">Crafts visual design & layout</p>
+                                    <div class="agent-status">Ready</div>
+                                </div>
+                            </div>
+
+                            <div class="agent-card modern" data-agent="critic">
+                                <div class="agent-avatar">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                                        <path d="M12 1v6M12 17v6M4.22 4.22l4.24 4.24M15.54 15.54l4.24 4.24M1 12h6M17 12h6M4.22 19.78l4.24-4.24M15.54 8.46l4.24-4.24" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                                <div class="agent-info">
+                                    <h4 class="agent-name">Critic</h4>
+                                    <p class="agent-role">Reviews quality & accessibility</p>
+                                    <div class="agent-status">Ready</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conversation -->
+                    <div id="ai-council" class="conversation" aria-live="polite"></div>
+                </div>
+
+                <!-- Preview Panel -->
+                <div class="interface-right">
+                    <div class="preview-panel">
+                        <div class="preview-header">
+                            <div class="preview-title">Live Preview</div>
+                            <div class="preview-actions">
+                                <button id="btn-save" class="preview-btn" disabled>
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="currentColor" stroke-width="2"/>
+                                        <polyline points="17,21 17,13 7,13 7,21" stroke="currentColor" stroke-width="2"/>
+                                        <polyline points="7,3 7,8 15,8" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                    Save
+                                </button>
+                                <button id="btn-push" class="preview-btn" disabled>
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                    GitHub
+                                </button>
+                                <button id="btn-deploy" class="preview-btn" disabled>
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <polygon points="12,2 2,7 12,12 22,7 12,2" stroke="currentColor" stroke-width="2"/>
+                                        <polyline points="2,17 12,22 22,17" stroke="currentColor" stroke-width="2"/>
+                                        <polyline points="2,12 12,17 22,12" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                    Deploy
+                                </button>
+                            </div>
+                        </div>
+                        <div class="preview-container">
+                            <iframe id="preview-frame" title="Live preview" sandbox="allow-scripts allow-same-origin" srcdoc="<html><head><style>body{font-family:'Inter',system-ui,sans-serif;margin:0;padding:3rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;text-align:center;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;}h1{font-size:2.5rem;margin-bottom:1rem;opacity:0.9;}p{font-size:1.2rem;opacity:0.7;max-width:500px;line-height:1.6;}</style></head><body><h1>✨ Ready to Create</h1><p>Your AI-generated preview will appear here. Describe your vision and watch the magic happen!</p></body></html>"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Templates Section -->
+        <section id="templates-section" class="content-section">
+            <div class="templates-hero">
+                <h2 class="section-title">AI-Generated Templates</h2>
+                <p class="section-description">Explore stunning templates created by our AI Council. Each one is unique and fully customizable.</p>
+            </div>
+            <div class="templates-grid" id="templates-grid">
+                <!-- Templates will be populated by AI -->
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects-section" class="content-section">
+            <div class="projects-hero">
+                <h2 class="section-title">Your Projects</h2>
+                <p class="section-description">Manage and continue working on your AI-created projects.</p>
+            </div>
+            <div class="projects-grid" id="projects-grid">
+                <!-- Projects will be loaded from local storage -->
+            </div>
+        </section>
+    </main>
 
   <footer class="site-footer" role="contentinfo">
     <small>© <span id="year"></span> SiteGen</small>
   </footer>
 
-  <script type="module" src="./assets/js/app.js"></script>
-  <script src="./assets/js/agents.js" defer></script>
+  <script src="./assets/js/modern-app.js" defer></script>
+  <script src="./assets/js/cute-robot.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,270 @@
+/* Cute 3D Female Robot Face CSS */
+.cute-robot {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 80px;
+  height: 80px;
+  z-index: 9999;
+  pointer-events: none;
+  transition: transform 0.1s ease-out;
+}
+
+.robot-head {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #ff9a9e, #fecfef);
+  border-radius: 50% 50% 45% 45%;
+  box-shadow: 
+    0 8px 16px rgba(255, 154, 158, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.5);
+  transform-style: preserve-3d;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotateX(0deg); }
+  50% { transform: translateY(-5px) rotateX(5deg); }
+}
+
+.robot-face {
+  position: absolute;
+  top: 15px;
+  left: 10px;
+  right: 10px;
+  bottom: 15px;
+}
+
+.robot-eyes {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+
+.eye {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.eyeball {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.pupil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(145deg, #4a90e2, #2c5aa0);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease-out;
+}
+
+.shine {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 3px;
+  height: 3px;
+  background: white;
+  border-radius: 50%;
+  opacity: 0.9;
+}
+
+.eyelid {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  height: 20px;
+  background: linear-gradient(145deg, #ff9a9e, #fecfef);
+  border-radius: 50%;
+  transform: translateY(-100%);
+  transition: transform 0.2s ease-out;
+}
+
+.robot-nose {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 3px;
+  background: #ff6b9d;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.robot-mouth {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 10px;
+}
+
+.mouth-curve {
+  width: 100%;
+  height: 100%;
+  border: 2px solid #ff6b9d;
+  border-top: none;
+  border-radius: 0 0 20px 20px;
+  transition: all 0.3s ease;
+}
+
+.robot-cheeks {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+}
+
+.cheek {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 107, 157, 0.3);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.left-cheek {
+  left: 5px;
+}
+
+.right-cheek {
+  right: 5px;
+}
+
+.robot-hair {
+  position: absolute;
+  top: -5px;
+  left: 15px;
+  right: 15px;
+  height: 20px;
+}
+
+.hair-strand {
+  position: absolute;
+  width: 3px;
+  height: 15px;
+  background: linear-gradient(180deg, #8e44ad, #9b59b6);
+  border-radius: 50% 50% 0 0;
+  animation: hairSway 4s ease-in-out infinite;
+}
+
+.hair-strand:nth-child(1) {
+  left: 10px;
+  animation-delay: 0s;
+}
+
+.hair-strand:nth-child(2) {
+  left: 50%;
+  transform: translateX(-50%);
+  animation-delay: 0.5s;
+}
+
+.hair-strand:nth-child(3) {
+  right: 10px;
+  animation-delay: 1s;
+}
+
+@keyframes hairSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(5deg); }
+}
+
+/* Robot States */
+.cute-robot.excited .mouth-curve {
+  border-radius: 0 0 25px 25px;
+  border-width: 3px;
+  transform: scaleY(1.2);
+}
+
+.cute-robot.excited .cheek {
+  opacity: 1;
+}
+
+.cute-robot.excited .robot-head {
+  animation: excited 0.5s ease-in-out infinite;
+}
+
+@keyframes excited {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.05) rotate(2deg); }
+}
+
+.cute-robot.normal .mouth-curve {
+  border-radius: 0 0 15px 15px;
+}
+
+/* Blinking Animation */
+.cute-robot.blinking .eyelid {
+  transform: translateY(0%);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .cute-robot {
+    width: 60px;
+    height: 60px;
+    top: 15px;
+    right: 15px;
+  }
+  
+  .robot-eyes {
+    gap: 8px;
+  }
+  
+  .eye {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .pupil {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+/* Hover effect for nearby elements */
+.cute-robot:hover {
+  transform: scale(1.1);
+}
+
+/* Add subtle glow */
+.robot-head::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(145deg, rgba(255, 154, 158, 0.3), rgba(254, 207, 239, 0.3));
+  border-radius: 50% 50% 45% 45%;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cute-robot.excited .robot-head::after {
+  opacity: 1;
+}
